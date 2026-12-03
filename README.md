@@ -1,12 +1,10 @@
----
-title: Street Lighting Calculator
-emoji: 💡
-sdk: gradio
-app_file: app.py
-license: mit
----
-
 # Street Lighting Calculator
+
+[![Version](https://img.shields.io/badge/version-1.1.0-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-street--lighting--calculator-yellow)](https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator)
+
+**Try it in the browser:** [huggingface.co/spaces/SOLARTODO/street-lighting-calculator](https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator) (static, no install).
 
 Open-source **street lighting calculator** and **area lighting calculator** for preliminary outdoor lighting design: **lighting class selection** in the style of **EN 13201** and **CIE 115**, **average illuminance** in **lux**, **pole spacing**, layout checks, **high-mast** luminaire counts, and mounting-height suggestions.
 
@@ -24,13 +22,41 @@ This tool is intended for engineers, municipal designers, students, and for AI /
 | Layout | Single-sided, staggered and opposite arrangements, with typical S/H and W/H checks |
 | High-mast / area | Number of luminaires and masts for a site area, plus a geometric mast grid |
 | Mounting height | Indicative height versus road width, with a planning spacing |
+| Product categories | Links to the matching SOLARTODO category pages (courtyard lights, LED heads, poles, smart poles, high-mast) for the application and height |
+| Shareable link | One click copies a URL that restores all inputs and the active calculator |
 
 The same functions are available as:
 
 - a Python package, `street_lighting_calculator`
 - a command-line interface: `python -m street_lighting_calculator`
-- a Gradio web app (`app.py`), suitable for a Hugging Face Space
+- a dependency-free static web app in [`docs/`](docs/) (`index.html` + `calc.js`), the exact files served by the [Hugging Face Space](https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator)
+- an optional Gradio app (`app.py`) for local use
 - a worked-example script: `python examples/cli_example.py`
+
+## Matching product categories (new in 1.1.0)
+
+After the class-suggestion, spacing, layout, high-mast and mounting-height results, the web app lists the public SOLARTODO category pages that fit the application and mounting height. The same rule set is available in Python as `suggest_product_categories(application, mounting_height_m=None)` and on the command line as `street-lighting-calculator products <application> [--height H]`.
+
+| Application / height | Category pages listed |
+| --- | --- |
+| Pedestrian (P class), up to about 5 m | [Courtyard and garden lights](https://mall.solartodo.com/c/solar-courtyard-light), [solar street lights](https://solartodo.com/products/solar-streetlight) |
+| Road or pedestrian, about 6–14 m | [LED street light heads](https://mall.solartodo.com/c/led-street-light-head), [sectional tapered poles](https://mall.solartodo.com/c/sectional-tapered-pole), [smart street lights](https://solartodo.com/products/smart-streetlight), solar street lights (up to 12 m) |
+| Conflict area (C class) | the road set plus [configurable smart poles](https://mall.solartodo.com/c/smart-street-light) |
+| Large area, or about 15 m and higher | [Auto-raising high-mast pole 15–30 m](https://mall.solartodo.com/p/pole-high-mast), [smart street lights](https://solartodo.com/products/smart-streetlight) (includes 15 m sports-venue high-mast smart poles) |
+
+This is navigation only. It does not pick a model, quote prices, or size solar panels or batteries. The output is described by the JSON Schema [`docs/schema/product-categories.schema.json`](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/docs/schema/product-categories.schema.json).
+
+```
+$ street-lighting-calculator products pedestrian --height 4
+{"application": "pedestrian", "mounting_height_m": 4.0,
+ "matches": [{"category_id": "courtyard-light", "url": "https://mall.solartodo.com/c/solar-courtyard-light", ...}, ...]}
+```
+
+## Shareable links (new in 1.1.0)
+
+**Copy shareable link** stores the active calculator and every input in the URL fragment, for example
+`https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator#tab=space&s-arr=opposite&s-e=15&s-h=10`.
+Opening the link restores the inputs and re-runs that calculator. The fragment never leaves the browser; only known input ids and short values are accepted.
 
 ## Formulas
 
@@ -170,11 +196,15 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Run the tests:
+Run the tests (Python, then the JavaScript engine against the Python results):
 
 ```
 python -m pytest -q
+node tests/js/test_calc.js
+node tests/js/test_share_and_validation.js
 ```
+
+Open the static app locally with `python -m http.server -d docs 8000` and browse to `http://localhost:8000`.
 
 ## Python API (minimal)
 
@@ -190,11 +220,21 @@ e = average_illuminance(18000, 0.48, 0.80, 32, 7, 1)
 spacing = spacing_capped_by_ratio(
     18000, 0.48, 0.80, 15, 7, mounting_height_m=10, arrangement="opposite"
 )
+
+from street_lighting_calculator import suggest_product_categories
+links = suggest_product_categories("P", mounting_height_m=4)  # courtyard / garden lights
 ```
 
 ## Keywords
 
 street lighting calculator, road lighting calculator, pole spacing calculator, average illuminance, lux calculator, lumen method, utilization factor, maintenance factor, lighting class, EN 13201, EN 13201-2, CIE 115, CIE 140, M1 M2 M3 M4 M5 M6, C class, P class, high-mast lighting, area lighting, mounting height, spacing to height ratio, smart street lights, outdoor lighting design, smart city lighting.
+
+## Project files
+
+- [CHANGELOG.md](CHANGELOG.md) — release notes
+- [ROADMAP.md](ROADMAP.md) — planned features
+- [docs/schema/](docs/schema/) — JSON Schema for machine-readable outputs
+- [CITATION.cff](CITATION.cff) — citation metadata
 
 ## Citation
 
@@ -209,3 +249,5 @@ See [CITATION.cff](CITATION.cff). If you use this software in a paper or a desig
 SOLARTODO LIMITED designs and manufactures smart street lights, solar street lights, high-mast lighting, smart poles and Sentinel outdoor security poles for municipal, highway and industrial projects worldwide. We publish open lighting-design tools and datasets.
 
 - Website: [https://www.solartodo.com](https://www.solartodo.com)
+- Smart street lights: [solartodo.com/products/smart-streetlight](https://solartodo.com/products/smart-streetlight) · Engineering guide: [smart streetlight engineering guide](https://solartodo.com/guides/smart-streetlight-engineering-guide)
+- Engineering product line: [mall.solartodo.com/c/line/engineering](https://mall.solartodo.com/c/line/engineering)

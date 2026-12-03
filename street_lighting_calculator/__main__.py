@@ -17,6 +17,7 @@ from . import (
     suggest_lighting_class,
     suggest_mast_grid,
     suggest_mounting_height,
+    suggest_product_categories,
 )
 
 
@@ -86,6 +87,16 @@ def _build_parser() -> argparse.ArgumentParser:
     p_hm.add_argument("--width", type=float, default=None, help="Optional site width in metres (for a grid).")
     p_hm.add_argument("--height", type=float, default=None, help="Optional mast height in metres (for a grid).")
     p_hm.add_argument("--s-over-h", type=float, default=3.0)
+
+    p_prod = sub.add_parser(
+        "products",
+        help="Matching SOLARTODO product category pages for an application and height.",
+    )
+    p_prod.add_argument(
+        "application",
+        help="road, conflict_area, pedestrian, area (or a class family M / C / P).",
+    )
+    p_prod.add_argument("--height", type=float, default=None, help="Mounting height in metres (optional).")
 
     p_h = sub.add_parser("height", help="Indicative mounting height versus road width.")
     p_h.add_argument("--width", type=float, required=True)
@@ -159,6 +170,8 @@ def main(argv: list[str] | None = None) -> int:
                     args.width, args.arrangement, args.s_over_h
                 ).as_dict()
             )
+        elif args.cmd == "products":
+            _print(suggest_product_categories(args.application, args.height))
         else:
             return 2
     except ValueError as exc:

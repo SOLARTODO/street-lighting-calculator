@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "street-lighting-calculator"
-version = "1.0.0"
-description = "Open-source street and area lighting calculator: lighting class selection, average illuminance (lux), pole spacing, high-mast layout."
+version = "1.1.0"
+description = "Open-source street and area lighting calculator: lighting class selection, average illuminance (lux), pole spacing, high-mast layout and matching product categories."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -17,6 +17,8 @@ keywords = [
   "en13201",
   "pole-spacing",
   "calculator",
+  "high-mast",
+  "courtyard-lighting",
 ]
 classifiers = [
   "License :: OSI Approved :: MIT License",
@@ -33,6 +35,8 @@ dev = ["pytest>=7.0"]
 [project.urls]
 Homepage = "https://www.solartodo.com"
 Repository = "https://github.com/SOLARTODO/street-lighting-calculator"
+Changelog = "https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md"
+Demo = "https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator"
 
 [project.scripts]
 street-lighting-calculator = "street_lighting_calculator.__main__:main"

@@ -2,7 +2,8 @@
 
 Open-source helpers for lighting class lookup (EN 13201 / CIE 115 style),
 average illuminance by the lumen method, pole spacing, layout checks,
-high-mast area counts, and mounting-height suggestions.
+high-mast area counts, mounting-height suggestions, and links to the
+matching SOLARTODO product category pages.
 
 Results are for education and preliminary design. They do not replace a
 point-by-point calculation against the official standards.
@@ -39,13 +40,18 @@ from .lumen import (
     max_pole_spacing,
     required_luminous_flux,
 )
+from .products import (
+    PRODUCT_CATEGORIES,
+    ProductCategoryMatch,
+    suggest_product_categories,
+)
 from .mounting import (
     MountingSuggestion,
     suggest_arrangement,
     suggest_mounting_height,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = [
     "DEFAULT_Q0",
     "LIGHTING_CLASSES",
@@ -57,6 +63,8 @@ __all__ = [
     "LightingClassCriteria",
     "MastGridSuggestion",
     "MountingSuggestion",
+    "PRODUCT_CATEGORIES",
+    "ProductCategoryMatch",
     "SpacingResult",
     "average_illuminance",
     "check_layout",
@@ -73,5 +81,6 @@ __all__ = [
     "suggest_lighting_class",
     "suggest_mast_grid",
     "suggest_mounting_height",
+    "suggest_product_categories",
     "__version__",
 ]

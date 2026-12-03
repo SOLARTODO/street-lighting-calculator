@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import math
+
 
 def require_positive(name: str, value: float) -> float:
-    if value is None or value <= 0:
+    if value is None or not math.isfinite(float(value)) or value <= 0:
         raise ValueError(f"{name} must be a positive number, got {value!r}.")
     return float(value)
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Street Lighting Calculator — lux, pole spacing, EN 13201 | SOLARTODO</title>
-  <meta name="description" content="Open-source street and area lighting calculator: EN 13201 / CIE 115 lighting class, average illuminance (lux) by the lumen method, pole spacing, high-mast layout and mounting height. By SOLARTODO LIMITED.">
+  <meta name="description" content="Open-source street and area lighting calculator: EN 13201 / CIE 115 lighting class, average illuminance (lux) by the lumen method, pole spacing, high-mast layout, mounting height and matching product categories. Shareable links. By SOLARTODO LIMITED.">
   <meta name="keywords" content="street lighting calculator, pole spacing, lux, illuminance, EN 13201, CIE 115, high-mast lighting, lighting class, lumen method">
   <meta name="author" content="SOLARTODO LIMITED">
   <link rel="icon" href="logo.png">
@@ -23,16 +23,47 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Street Lighting Calculator",
-    "description": "Open-source street and area lighting calculator for lighting class selection, average illuminance (lux), pole spacing, layout checks and high-mast area lighting.",
+    "alternateName": "SOLARTODO street and area lighting calculator",
+    "description": "Open-source street and area lighting calculator for lighting class selection, average illuminance (lux), pole spacing, layout checks, high-mast area lighting and matching product categories.",
     "applicationCategory": "EngineeringApplication",
-    "operatingSystem": "Web",
+    "applicationSubCategory": "Outdoor lighting design",
+    "operatingSystem": "Web browser",
+    "softwareVersion": "1.1.0",
+    "dateModified": "2026-12-03",
+    "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator",
+    "sameAs": ["https://github.com/SOLARTODO/street-lighting-calculator"],
+    "codeRepository": "https://github.com/SOLARTODO/street-lighting-calculator",
+    "programmingLanguage": ["JavaScript", "Python"],
+    "keywords": "street lighting calculator, pole spacing, lux, lumen method, EN 13201, CIE 115, high-mast lighting, courtyard lighting",
+    "featureList": [
+      "Indicative EN 13201 / CIE 115 lighting class lookup (M, C, P)",
+      "Simplified lighting class suggestion",
+      "Average illuminance by the lumen method",
+      "Maximum pole spacing capped by spacing-to-height ratio",
+      "Required luminaire flux",
+      "Single-sided, staggered and opposite layout checks",
+      "High-mast luminaire and mast count",
+      "Mounting height versus road width",
+      "Matching SOLARTODO product category pages",
+      "Shareable link with all inputs"
+    ],
     "author": {
       "@type": "Organization",
       "name": "SOLARTODO LIMITED",
+      "url": "https://www.solartodo.com",
+      "logo": "https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator/resolve/main/logo.png"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "SOLARTODO LIMITED",
       "url": "https://www.solartodo.com"
-    }
+    },
+    "about": [
+      {"@type": "Thing", "name": "Street lighting", "url": "https://solartodo.com/products/smart-streetlight"},
+      {"@type": "Thing", "name": "Smart street lighting engineering guide", "url": "https://solartodo.com/guides/smart-streetlight-engineering-guide"}
+    ]
   }
   </script>
   <style>
@@ -188,6 +219,14 @@ button.secondary {
   color: var(--err);
 }
 .result h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.share-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0 0 0.8rem; }
+#share-status { color: var(--muted); font-size: 0.9rem; word-break: break-all; }
+.products { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px solid rgba(127,127,127,0.25); }
+.products h3 { margin: 0 0 0.4rem; font-size: 0.98rem; }
+.products ul { margin: 0 0 0.4rem; padding-left: 1.1rem; }
+.products li { margin: 0.15rem 0; }
+.products .why { color: var(--muted); }
+.products .pnote { color: var(--muted); font-size: 0.85rem; margin: 0; }
 .result dl { margin: 0; display: grid; grid-template-columns: 12.5rem 1fr; gap: 0.25rem 0.8rem; }
 .result dt { color: var(--muted); font-weight: 600; }
 .result dd { margin: 0; }
@@ -244,6 +283,10 @@ footer a { color: var(--gold); }
       <button type="button" role="tab" id="tab-layout" aria-controls="panel-layout" aria-selected="false">Layout</button>
       <button type="button" role="tab" id="tab-mast" aria-controls="panel-mast" aria-selected="false">High-mast / area</button>
       <button type="button" role="tab" id="tab-height" aria-controls="panel-height" aria-selected="false">Mounting height</button>
+    </div>
+    <div class="share-bar">
+      <button type="button" class="secondary" id="btn-share">Copy shareable link</button>
+      <span id="share-status" role="status" aria-live="polite"></span>
     </div>
 
     <section class="panel" id="panel-class" role="tabpanel" aria-labelledby="tab-class">
@@ -415,6 +458,10 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       <p>N is rounded up. Mast count is ceil(N / luminaires_per_mast). A separate geometric grid uses a chosen S/H (about 2.5 to 3.5 is a common high-mast starting point). Take the more conservative of the two counts.</p>
       <h3>Lighting classes (indicative)</h3>
       <p>Classes <strong>M1–M6</strong> (traffic-route luminance), <strong>C0–C5</strong> (conflict-area illuminance) and <strong>P1–P6</strong> (pedestrian illuminance) use figures commonly associated with <strong>EN 13201-2</strong> and, in spirit, with <strong>CIE 115</strong>. For M classes, a rough illuminance estimate is E_approx = L_avg / q0, with a default q0 of 0.07 cd/(m2.lx) typical of a CIE C2 / R3 asphaltic surface. Confirm every figure in the current official standard, including any national annex. Glare (threshold increment) and edge / surround criteria are not computed here.</p>
+      <h3>Matching product categories</h3>
+      <p>After a result, the page lists the public SOLARTODO category pages that fit the application and mounting height: courtyard and garden lights for low pedestrian paths (up to about 5 m), LED street light heads, poles and smart poles for roads (about 6–14 m), and high-mast poles for large areas or heights from about 15 m. This is navigation only. It does not pick a model, quote prices, or size solar panels or batteries.</p>
+      <h3>Shareable link</h3>
+      <p><strong>Copy shareable link</strong> stores the active tab and every input in the URL fragment (after <code>#</code>), so a colleague opening the link sees the same inputs and result. Nothing is sent to a server.</p>
       <h3>Limitations</h3>
       <ul>
         <li>Standards are cited by name. Table values are labelled indicative and must be checked against the current editions of EN 13201-1, EN 13201-2 and CIE 115.</li>
@@ -427,929 +474,12 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
   </main>
   <footer>
     <div class="foot-inner">
-      <p>Open-source (MIT) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a>. Smart street lights, solar street lights, high-mast lighting, smart poles and Sentinel outdoor security poles.</p>
+      <p>Version 1.1.0 · Open-source (MIT) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a> · Source, tests and Python package: <a href="https://github.com/SOLARTODO/street-lighting-calculator">GitHub</a> · <a href="https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md">Changelog</a></p>
+      <p>Related: <a href="https://solartodo.com/products/smart-streetlight">smart street lights</a> · <a href="https://solartodo.com/products/solar-streetlight">solar street lights</a> · <a href="https://mall.solartodo.com/c/led-street-light-head">LED street light heads</a> · <a href="https://mall.solartodo.com/c/solar-courtyard-light">courtyard lights</a> · <a href="https://mall.solartodo.com/p/pole-high-mast">high-mast pole</a> · <a href="https://solartodo.com/guides/smart-streetlight-engineering-guide">smart streetlight engineering guide</a></p>
     </div>
   </footer>
 
-<script>
-/* SOLARTODO street lighting calculator — calculation engine.
- * Port of the Python package street_lighting_calculator. No external deps.
- * Works in Node (module.exports) and in the browser (global SLC).
- */
-(function (root, factory) {
-  if (typeof module === "object" && module.exports) {
-    module.exports = factory();
-  } else {
-    root.SLC = factory();
-  }
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  "use strict";
-
-  var DEFAULT_Q0 = 0.07;
-  var STANDARD_NOTE = (
-    "Indicative values commonly associated with EN 13201-2 and CIE 115, " +
-    "for preliminary and educational use only. Confirm against the current " +
-    "official standard before project use."
-  );
-  var CAVEATS = (
-    "This suggestion is a simplified, opinionated helper in the style of " +
-    "EN 13201-1 / CIE 115 class families. It is not the official decision " +
-    "table (which also considers traffic composition, navigational task, " +
-    "parked vehicles, ambient luminosity, facial recognition and other " +
-    "parameters). Verify the class, and every photometric figure, against " +
-    "the current standards and the project brief."
-  );
-
-  var AREA_TYPES = ["traffic_route", "conflict_area", "pedestrian_or_residential"];
-  var VOLUME_LEVELS = ["low", "medium", "high"];
-  var COMPLEXITY_LEVELS = ["low", "medium", "high"];
-  var PEDESTRIAN_LEVELS = ["low", "medium", "high"];
-  var ARRANGEMENTS = ["single_sided", "staggered", "opposite"];
-  var HEIGHT_ARRANGEMENTS = ["single_sided", "staggered", "opposite", "high_mast"];
-
-  var DEFAULT_REVIEW_S_OVER_H = 4.0;
-  var DEFAULT_POOR_S_OVER_H = 5.0;
-  var SINGLE_SIDED_REVIEW_W_OVER_H = 1.2;
-  var STAGGERED_REVIEW_W_OVER_H = 1.6;
-  var OPPOSITE_REVIEW_W_OVER_H = 2.2;
-  var LUMINAIRES_PER_SPAN = { single_sided: 1, staggered: 2, opposite: 2 };
-
-  function pyRound(value, ndigits) {
-    if (ndigits === undefined || ndigits === null) {
-      ndigits = 0;
-    }
-    var factor = Math.pow(10, ndigits);
-    var scaled = value * factor;
-    var sign = scaled < 0 ? -1 : 1;
-    var abs = Math.abs(scaled);
-    var floor = Math.floor(abs);
-    var frac = abs - floor;
-    var eps = Number.EPSILON * (Math.abs(abs) + 1) * 4;
-    var intPart;
-    if (frac > 0.5 + eps) {
-      intPart = floor + 1;
-    } else if (frac < 0.5 - eps) {
-      intPart = floor;
-    } else if (floor % 2 === 0) {
-      intPart = floor;
-    } else {
-      intPart = floor + 1;
-    }
-    return sign * intPart / factor;
-  }
-
-  function formatG(value) {
-    if (!isFinite(value)) {
-      return String(value);
-    }
-    if (Object.is(value, -0)) {
-      return "-0";
-    }
-    if (value === 0) {
-      return "0";
-    }
-    var sign = value < 0 ? "-" : "";
-    var abs = Math.abs(value);
-    var exp = Math.floor(Math.log(abs) / Math.LN10);
-    if (!isFinite(exp)) {
-      return String(value);
-    }
-    var precision = 6;
-    if (exp < -4 || exp >= precision) {
-      var mant = abs / Math.pow(10, exp);
-      var roundedMant = pyRound(mant, precision - 1);
-      if (roundedMant >= 10) {
-        roundedMant /= 10;
-        exp += 1;
-      }
-      var mantStr = stripTrailingZeros(toFixedExact(roundedMant, precision - 1));
-      return sign + mantStr + "e" + (exp >= 0 ? "+" : "") + String(exp);
-    }
-    var rounded = pyRound(abs, precision - 1 - exp);
-    return sign + stripTrailingZeros(toFixedExact(rounded, Math.max(0, precision - 1 - exp)));
-  }
-
-  function toFixedExact(value, digits) {
-    if (digits <= 0) {
-      return String(Math.abs(pyRound(value, 0)));
-    }
-    var factor = Math.pow(10, digits);
-    var n = Math.abs(pyRound(value, digits));
-    var intPart = Math.floor(n + 1e-12);
-    var frac = Math.round((n - intPart) * factor);
-    if (frac >= factor) {
-      intPart += 1;
-      frac = 0;
-    }
-    var fracStr = String(frac);
-    while (fracStr.length < digits) {
-      fracStr = "0" + fracStr;
-    }
-    return String(intPart) + "." + fracStr;
-  }
-
-  function stripTrailingZeros(s) {
-    if (s.indexOf(".") === -1) {
-      return s;
-    }
-    var i = s.length - 1;
-    while (i > 0 && s.charAt(i) === "0") {
-      i -= 1;
-    }
-    if (s.charAt(i) === ".") {
-      i -= 1;
-    }
-    return s.slice(0, i + 1);
-  }
-
-  function formatFixed(value, digits) {
-    var sign = value < 0 ? "-" : "";
-    return sign + toFixedExact(Math.abs(pyRound(value, digits)), digits);
-  }
-
-  function pyRepr(value) {
-    if (value === null || value === undefined) {
-      return "None";
-    }
-    if (typeof value === "string") {
-      return "'" + value.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
-    }
-    if (typeof value === "boolean") {
-      return value ? "True" : "False";
-    }
-    if (typeof value === "number") {
-      if (!isFinite(value)) {
-        return String(value);
-      }
-      if (Number.isInteger(value)) {
-        return String(value);
-      }
-      return String(value);
-    }
-    return String(value);
-  }
-
-  function requirePositive(name, value) {
-    if (value === null || value === undefined || value <= 0) {
-      throw new Error(name + " must be a positive number, got " + pyRepr(value) + ".");
-    }
-    return Number(value);
-  }
-
-  function requireUnitInterval(name, value, allowOne) {
-    if (allowOne === undefined) {
-      allowOne = true;
-    }
-    value = Number(value);
-    var upperOk = allowOne ? value <= 1.0 : value < 1.0;
-    if (value <= 0 || !upperOk) {
-      var bound = allowOne ? "1" : "less than 1";
-      throw new Error(
-        name + " must be greater than 0 and at most " + bound + ", got " + pyRepr(value) + "."
-      );
-    }
-    return value;
-  }
-
-  function requireOneOf(name, value, allowed) {
-    var key = String(value).trim().toLowerCase().replace(/ /g, "_").replace(/-/g, "_");
-    if (allowed.indexOf(key) === -1) {
-      throw new Error(
-        name + " must be one of: " + allowed.join(", ") + ". Got " + pyRepr(value) + "."
-      );
-    }
-    return key;
-  }
-
-  function mClass(classId, description, lav, uo, ul, q0) {
-    if (q0 === undefined) {
-      q0 = DEFAULT_Q0;
-    }
-    return {
-      class_id: classId,
-      family: "M",
-      description: description,
-      quantity: "luminance",
-      average_luminance_cd_m2: lav,
-      average_illuminance_lx: null,
-      overall_uniformity_uo: uo,
-      longitudinal_uniformity_ul: ul,
-      minimum_illuminance_lx: null,
-      approximate_illuminance_lx: pyRound(lav / q0, 2),
-      source_note: STANDARD_NOTE
-    };
-  }
-
-  function cClass(classId, description, eAvg, uo) {
-    return {
-      class_id: classId,
-      family: "C",
-      description: description,
-      quantity: "illuminance",
-      average_luminance_cd_m2: null,
-      average_illuminance_lx: eAvg,
-      overall_uniformity_uo: uo,
-      longitudinal_uniformity_ul: null,
-      minimum_illuminance_lx: pyRound(eAvg * uo, 2),
-      approximate_illuminance_lx: eAvg,
-      source_note: STANDARD_NOTE
-    };
-  }
-
-  function pClass(classId, description, eAvg, eMin) {
-    return {
-      class_id: classId,
-      family: "P",
-      description: description,
-      quantity: "illuminance",
-      average_luminance_cd_m2: null,
-      average_illuminance_lx: eAvg,
-      overall_uniformity_uo: eAvg ? pyRound(eMin / eAvg, 3) : null,
-      longitudinal_uniformity_ul: null,
-      minimum_illuminance_lx: eMin,
-      approximate_illuminance_lx: eAvg,
-      source_note: STANDARD_NOTE
-    };
-  }
-
-  var LIGHTING_CLASSES = {
-    M1: mClass("M1", "Highest motor-traffic class; high-speed, high-volume or complex routes", 2.00, 0.40, 0.70),
-    M2: mClass("M2", "Major highways and dual carriageways with high traffic importance", 1.50, 0.40, 0.70),
-    M3: mClass("M3", "Urban arterials and important collectors", 1.00, 0.40, 0.60),
-    M4: mClass("M4", "Typical urban roads of moderate importance", 0.75, 0.40, 0.60),
-    M5: mClass("M5", "Local roads with modest traffic", 0.50, 0.35, 0.40),
-    M6: mClass("M6", "Low-speed, low-volume access roads", 0.30, 0.35, 0.40),
-    C0: cClass("C0", "Highest conflict-area class (complex, high-speed junctions)", 50.0, 0.40),
-    C1: cClass("C1", "Major conflict areas and busy junctions", 30.0, 0.40),
-    C2: cClass("C2", "Urban conflict areas, typical junctions and crossings", 20.0, 0.40),
-    C3: cClass("C3", "Moderate conflict areas", 15.0, 0.40),
-    C4: cClass("C4", "Minor conflict areas", 10.0, 0.40),
-    C5: cClass("C5", "Low-importance conflict areas", 7.5, 0.40),
-    P1: pClass("P1", "High pedestrian / cycle activity, commercial or busy public areas", 15.0, 3.0),
-    P2: pClass("P2", "Busy pedestrian or mixed-use public areas", 10.0, 2.0),
-    P3: pClass("P3", "Typical residential streets and well-used footways", 7.5, 1.5),
-    P4: pClass("P4", "Ordinary residential streets and footways", 5.0, 1.0),
-    P5: pClass("P5", "Low-use residential access and footways", 3.0, 0.6),
-    P6: pClass("P6", "Very low-use pedestrian areas", 2.0, 0.4)
-  };
-
-  var CLASS_ORDER = ["M1", "M2", "M3", "M4", "M5", "M6", "C0", "C1", "C2", "C3", "C4", "C5", "P1", "P2", "P3", "P4", "P5", "P6"];
-
-  function cloneClass(c) {
-    return {
-      class_id: c.class_id,
-      family: c.family,
-      description: c.description,
-      quantity: c.quantity,
-      average_luminance_cd_m2: c.average_luminance_cd_m2,
-      average_illuminance_lx: c.average_illuminance_lx,
-      overall_uniformity_uo: c.overall_uniformity_uo,
-      longitudinal_uniformity_ul: c.longitudinal_uniformity_ul,
-      minimum_illuminance_lx: c.minimum_illuminance_lx,
-      approximate_illuminance_lx: c.approximate_illuminance_lx,
-      source_note: c.source_note
-    };
-  }
-
-  function listClasses(family) {
-    if (family === undefined || family === null || family === "") {
-      return CLASS_ORDER.map(function (k) { return cloneClass(LIGHTING_CLASSES[k]); });
-    }
-    var key = String(family).trim().toUpperCase();
-    if (key !== "M" && key !== "C" && key !== "P") {
-      throw new Error("family must be 'M', 'C', 'P', or None.");
-    }
-    return CLASS_ORDER.filter(function (k) {
-      return LIGHTING_CLASSES[k].family === key;
-    }).map(function (k) { return cloneClass(LIGHTING_CLASSES[k]); });
-  }
-
-  function getLightingClass(classId, q0) {
-    if (q0 === undefined || q0 === null) {
-      q0 = DEFAULT_Q0;
-    }
-    var key = String(classId).trim().toUpperCase();
-    if (!Object.prototype.hasOwnProperty.call(LIGHTING_CLASSES, key)) {
-      throw new Error(
-        "Unknown lighting class " + pyRepr(classId) + ". Known classes: " + CLASS_ORDER.join(", ") + "."
-      );
-    }
-    var criteria = LIGHTING_CLASSES[key];
-    if (criteria.family === "M" && q0 !== DEFAULT_Q0) {
-      requirePositive("q0", q0);
-      var out = cloneClass(criteria);
-      out.approximate_illuminance_lx = pyRound((criteria.average_luminance_cd_m2 || 0) / q0, 2);
-      out.source_note = criteria.source_note + " Approximate illuminance uses the supplied q0 = " + String(q0) + " cd/(m2.lx).";
-      return out;
-    }
-    return cloneClass(criteria);
-  }
-
-  function luminanceToApproxIlluminance(luminanceCdM2, q0) {
-    if (q0 === undefined || q0 === null) {
-      q0 = DEFAULT_Q0;
-    }
-    requirePositive("luminance_cd_m2", luminanceCdM2);
-    requirePositive("q0", q0);
-    return luminanceCdM2 / q0;
-  }
-
-  function neighbours(classId) {
-    var family = classId.charAt(0);
-    var idx = parseInt(classId.slice(1), 10);
-    var lo = family === "C" ? 0 : 1;
-    var hi = family === "C" ? 5 : 6;
-    var out = [];
-    if (idx - 1 >= lo) {
-      out.push(family + String(idx - 1));
-    }
-    if (idx + 1 <= hi) {
-      out.push(family + String(idx + 1));
-    }
-    return out;
-  }
-
-  function clampIndex(value, lo, hi) {
-    return Math.max(lo, Math.min(hi, value));
-  }
-
-  function suggestM(speed, volume, complexity) {
-    var base;
-    var speedBit;
-    if (speed === null || speed === undefined) {
-      base = 4;
-      speedBit = "No design speed was given, so the helper starts from a typical urban M4.";
-    } else if (speed >= 100) {
-      base = 2;
-      speedBit = "Design speed " + formatG(speed) + " km/h is treated as high-speed (starting from M2).";
-    } else if (speed >= 80) {
-      base = 3;
-      speedBit = "Design speed " + formatG(speed) + " km/h is treated as a major inter-urban route (starting from M3).";
-    } else if (speed >= 60) {
-      base = 3;
-      speedBit = "Design speed " + formatG(speed) + " km/h is treated as a higher-speed urban / inter-urban road (starting from M3).";
-    } else if (speed >= 50) {
-      base = 4;
-      speedBit = "Design speed " + formatG(speed) + " km/h is treated as a typical urban road (starting from M4).";
-    } else if (speed >= 30) {
-      base = 5;
-      speedBit = "Design speed " + formatG(speed) + " km/h is treated as a local road (starting from M5).";
-    } else {
-      base = 6;
-      speedBit = "Design speed " + formatG(speed) + " km/h is treated as a low-speed access road (starting from M6).";
-    }
-    var shift = 0;
-    var parts = [speedBit];
-    if (volume === "high") {
-      shift -= 1;
-      parts.push("High traffic volume tightens the class by one step.");
-    } else if (volume === "low") {
-      shift += 1;
-      parts.push("Low traffic volume relaxes the class by one step.");
-    }
-    if (complexity === "high") {
-      shift -= 1;
-      parts.push("High layout complexity (junctions, conflict, navigational demand) tightens the class by one step.");
-    }
-    var idx = clampIndex(base + shift, 1, 6);
-    return ["M" + String(idx), parts.join(" ")];
-  }
-
-  function suggestC(speed, volume, complexity) {
-    var score = 3;
-    var bits = ["Conflict-area helper starts from a moderate C3."];
-    if (speed !== null && speed !== undefined) {
-      if (speed >= 90) {
-        score -= 2;
-        bits.push("Design speed " + formatG(speed) + " km/h is high, so the class is tightened by two steps.");
-      } else if (speed >= 60) {
-        score -= 1;
-        bits.push("Design speed " + formatG(speed) + " km/h tightens the class by one step.");
-      } else if (speed < 30) {
-        score += 1;
-        bits.push("Design speed " + formatG(speed) + " km/h relaxes the class by one step.");
-      } else {
-        bits.push("Design speed " + formatG(speed) + " km/h is in a typical urban band.");
-      }
-    }
-    if (volume === "high") {
-      score -= 1;
-      bits.push("High traffic volume tightens the class by one step.");
-    } else if (volume === "low") {
-      score += 1;
-      bits.push("Low traffic volume relaxes the class by one step.");
-    }
-    if (complexity === "high") {
-      score -= 1;
-      bits.push("High junction complexity tightens the class by one step.");
-    } else if (complexity === "low") {
-      score += 1;
-      bits.push("Low junction complexity relaxes the class by one step.");
-    }
-    var idx = clampIndex(score, 0, 5);
-    return ["C" + String(idx), bits.join(" ")];
-  }
-
-  function suggestP(pedestrians, volume, complexity) {
-    var base;
-    var bits;
-    if (pedestrians === "high") {
-      base = 2;
-      bits = ["High pedestrian activity starts from P2."];
-    } else if (pedestrians === "medium") {
-      base = 4;
-      bits = ["Medium pedestrian activity starts from P4."];
-    } else {
-      base = 5;
-      bits = ["Low pedestrian activity starts from P5."];
-    }
-    var shift = 0;
-    if (volume === "high" || complexity === "high") {
-      shift -= 1;
-      bits.push("High adjacent traffic or complexity tightens the class by one step.");
-    }
-    if (volume === "low" && complexity === "low" && pedestrians !== "high") {
-      shift += 1;
-      bits.push("Low traffic and low complexity relax the class by one step.");
-    }
-    var idx = clampIndex(base + shift, 1, 6);
-    return ["P" + String(idx), bits.join(" ")];
-  }
-
-  function suggestLightingClass(areaType, designSpeedKmh, trafficVolume, complexity, pedestrianActivity, q0) {
-    if (trafficVolume === undefined || trafficVolume === null || trafficVolume === "") {
-      trafficVolume = "medium";
-    }
-    if (complexity === undefined || complexity === null || complexity === "") {
-      complexity = "medium";
-    }
-    if (pedestrianActivity === undefined || pedestrianActivity === null || pedestrianActivity === "") {
-      pedestrianActivity = "medium";
-    }
-    if (q0 === undefined || q0 === null) {
-      q0 = DEFAULT_Q0;
-    }
-    var area = requireOneOf("area_type", areaType, AREA_TYPES);
-    var volume = requireOneOf("traffic_volume", trafficVolume, VOLUME_LEVELS);
-    var complex_ = requireOneOf("complexity", complexity, COMPLEXITY_LEVELS);
-    var pedestrians = requireOneOf("pedestrian_activity", pedestrianActivity, PEDESTRIAN_LEVELS);
-    var speed = designSpeedKmh;
-    if (speed !== null && speed !== undefined) {
-      requirePositive("design_speed_kmh", speed);
-    }
-    var pair;
-    if (area === "traffic_route") {
-      pair = suggestM(speed, volume, complex_);
-    } else if (area === "conflict_area") {
-      pair = suggestC(speed, volume, complex_);
-    } else {
-      pair = suggestP(pedestrians, volume, complex_);
-    }
-    var classId = pair[0];
-    var rationale = pair[1];
-    var criteria = getLightingClass(classId, q0);
-    return {
-      suggested_class: classId,
-      family: criteria.family,
-      rationale: rationale,
-      criteria: criteria,
-      alternatives: neighbours(classId),
-      caveats: CAVEATS
-    };
-  }
-
-  function usefulFlux(phi, n, uf, mf) {
-    return phi * n * uf * mf;
-  }
-
-  function averageIlluminance(luminousFluxLm, utilizationFactor, maintenanceFactor, spacingM, widthM, luminairesPerSpan) {
-    if (luminairesPerSpan === undefined || luminairesPerSpan === null) {
-      luminairesPerSpan = 1;
-    }
-    var phi = requirePositive("luminous_flux_lm", luminousFluxLm);
-    var uf = requireUnitInterval("utilization_factor", utilizationFactor);
-    var mf = requireUnitInterval("maintenance_factor", maintenanceFactor);
-    var spacing = requirePositive("spacing_m", spacingM);
-    var width = requirePositive("width_m", widthM);
-    if (luminairesPerSpan < 1) {
-      throw new Error("luminaires_per_span must be an integer >= 1.");
-    }
-    var n = Math.trunc(luminairesPerSpan);
-    var useful = usefulFlux(phi, n, uf, mf);
-    var area = spacing * width;
-    return {
-      average_illuminance_lx: useful / area,
-      luminous_flux_lm: phi,
-      luminaires_per_span: n,
-      utilization_factor: uf,
-      maintenance_factor: mf,
-      spacing_m: spacing,
-      width_m: width,
-      area_m2: area,
-      useful_flux_lm: useful,
-      formula: "E_avg = (Phi * n * UF * MF) / (S * W)"
-    };
-  }
-
-  function maxPoleSpacing(luminousFluxLm, utilizationFactor, maintenanceFactor, targetEAvgLx, widthM, luminairesPerSpan) {
-    if (luminairesPerSpan === undefined || luminairesPerSpan === null) {
-      luminairesPerSpan = 1;
-    }
-    var phi = requirePositive("luminous_flux_lm", luminousFluxLm);
-    var uf = requireUnitInterval("utilization_factor", utilizationFactor);
-    var mf = requireUnitInterval("maintenance_factor", maintenanceFactor);
-    var target = requirePositive("target_e_avg_lx", targetEAvgLx);
-    var width = requirePositive("width_m", widthM);
-    if (luminairesPerSpan < 1) {
-      throw new Error("luminaires_per_span must be an integer >= 1.");
-    }
-    var n = Math.trunc(luminairesPerSpan);
-    var useful = usefulFlux(phi, n, uf, mf);
-    return {
-      max_spacing_m: useful / (target * width),
-      target_illuminance_lx: target,
-      luminous_flux_lm: phi,
-      luminaires_per_span: n,
-      utilization_factor: uf,
-      maintenance_factor: mf,
-      width_m: width,
-      useful_flux_lm: useful,
-      formula: "S_max = (Phi * n * UF * MF) / (E_target * W)",
-      note: (
-        "This spacing meets the target *average* illuminance only. " +
-        "Uniformity often requires a tighter spacing-to-mounting-height " +
-        "ratio (typically around 3 to 4 for street lighting). Check the " +
-        "layout helper and a point-by-point photometric calculation."
-      )
-    };
-  }
-
-  function requiredLuminousFlux(targetEAvgLx, utilizationFactor, maintenanceFactor, spacingM, widthM, luminairesPerSpan) {
-    if (luminairesPerSpan === undefined || luminairesPerSpan === null) {
-      luminairesPerSpan = 1;
-    }
-    var target = requirePositive("target_e_avg_lx", targetEAvgLx);
-    var uf = requireUnitInterval("utilization_factor", utilizationFactor);
-    var mf = requireUnitInterval("maintenance_factor", maintenanceFactor);
-    var spacing = requirePositive("spacing_m", spacingM);
-    var width = requirePositive("width_m", widthM);
-    if (luminairesPerSpan < 1) {
-      throw new Error("luminaires_per_span must be an integer >= 1.");
-    }
-    var n = Math.trunc(luminairesPerSpan);
-    return (target * spacing * width) / (n * uf * mf);
-  }
-
-  function luminairesPerSpanFor(arrangement) {
-    var key = requireOneOf("arrangement", arrangement, ARRANGEMENTS);
-    return LUMINAIRES_PER_SPAN[key];
-  }
-
-  function checkLayout(spacingM, mountingHeightM, roadWidthM, arrangement, reviewSOverH, poorSOverH) {
-    if (arrangement === undefined || arrangement === null || arrangement === "") {
-      arrangement = "single_sided";
-    }
-    if (reviewSOverH === undefined || reviewSOverH === null) {
-      reviewSOverH = DEFAULT_REVIEW_S_OVER_H;
-    }
-    if (poorSOverH === undefined || poorSOverH === null) {
-      poorSOverH = DEFAULT_POOR_S_OVER_H;
-    }
-    var spacing = requirePositive("spacing_m", spacingM);
-    var height = requirePositive("mounting_height_m", mountingHeightM);
-    var width = requirePositive("road_width_m", roadWidthM);
-    var arr = requireOneOf("arrangement", arrangement, ARRANGEMENTS);
-    requirePositive("review_s_over_h", reviewSOverH);
-    requirePositive("poor_s_over_h", poorSOverH);
-    if (poorSOverH < reviewSOverH) {
-      throw new Error("poor_s_over_h must be >= review_s_over_h.");
-    }
-    var sH = spacing / height;
-    var wH = width / height;
-    var flags = [];
-    var notes = [
-      "Thresholds are indicative design practice, not EN 13201 or CIE 115 limits.",
-      "Confirm uniformity, glare and edge criteria with a point-by-point calculation."
-    ];
-    if (sH > poorSOverH) {
-      flags.push(
-        "S/H = " + formatFixed(sH, 2) + " is above " + formatG(poorSOverH) +
-        " and is likely to give poor uniformity."
-      );
-    } else if (sH > reviewSOverH) {
-      flags.push(
-        "S/H = " + formatFixed(sH, 2) + " is above the usual planning ratio of " +
-        formatG(reviewSOverH) + "; review uniformity."
-      );
-    }
-    if (arr === "single_sided" && wH > SINGLE_SIDED_REVIEW_W_OVER_H) {
-      flags.push(
-        "W/H = " + formatFixed(wH, 2) + " is wide for a single-sided layout; the far side may be under-lit. " +
-        "Consider staggered or opposite poles, or a taller mounting height."
-      );
-    } else if (arr === "staggered" && wH > STAGGERED_REVIEW_W_OVER_H) {
-      flags.push(
-        "W/H = " + formatFixed(wH, 2) + " is wide even for a staggered layout; consider opposite poles or a taller height."
-      );
-    } else if (arr === "opposite" && wH > OPPOSITE_REVIEW_W_OVER_H) {
-      flags.push(
-        "W/H = " + formatFixed(wH, 2) + " is very wide; check far-lane illuminance and consider a taller height or a mid-reservation row."
-      );
-    }
-    if (arr === "single_sided") {
-      notes.push("Single-sided: n = 1 luminaire per span S in the lumen method.");
-    } else if (arr === "staggered") {
-      notes.push(
-        "Staggered: n = 2 luminaires per span S (one each side, offset by about S/2) " +
-        "when S is the spacing along one row."
-      );
-    } else {
-      notes.push(
-        "Opposite: n = 2 luminaires per span S (paired, same stations) " +
-        "when S is the spacing along one row."
-      );
-    }
-    var okFlags = true;
-    var i;
-    for (i = 0; i < flags.length; i += 1) {
-      var f = flags[i];
-      if (f.indexOf("likely to give poor") !== -1 || f.indexOf("may be under-lit") !== -1 || f.indexOf("very wide") !== -1) {
-        okFlags = false;
-      }
-    }
-    return {
-      arrangement: arr,
-      spacing_m: spacing,
-      mounting_height_m: height,
-      road_width_m: width,
-      spacing_to_height: sH,
-      width_to_height: wH,
-      luminaires_per_span: LUMINAIRES_PER_SPAN[arr],
-      flags: flags,
-      ok_for_preliminary_use: okFlags && sH <= reviewSOverH,
-      notes: notes
-    };
-  }
-
-  function recommendedSpacing(mountingHeightM, targetSOverH) {
-    if (targetSOverH === undefined || targetSOverH === null) {
-      targetSOverH = 3.5;
-    }
-    var height = requirePositive("mounting_height_m", mountingHeightM);
-    var ratio = requirePositive("target_s_over_h", targetSOverH);
-    return height * ratio;
-  }
-
-  function spacingCappedByRatio(
-    luminousFluxLm,
-    utilizationFactor,
-    maintenanceFactor,
-    targetEAvgLx,
-    widthM,
-    mountingHeightM,
-    arrangement,
-    maxSOverH
-  ) {
-    if (arrangement === undefined || arrangement === null || arrangement === "") {
-      arrangement = "single_sided";
-    }
-    if (maxSOverH === undefined || maxSOverH === null) {
-      maxSOverH = DEFAULT_REVIEW_S_OVER_H;
-    }
-    var arr = requireOneOf("arrangement", arrangement, ARRANGEMENTS);
-    var height = requirePositive("mounting_height_m", mountingHeightM);
-    var maxRatio = requirePositive("max_s_over_h", maxSOverH);
-    var uf = requireUnitInterval("utilization_factor", utilizationFactor);
-    var mf = requireUnitInterval("maintenance_factor", maintenanceFactor);
-    var n = LUMINAIRES_PER_SPAN[arr];
-    var photo = maxPoleSpacing(luminousFluxLm, uf, mf, targetEAvgLx, widthM, n);
-    var cap = height * maxRatio;
-    var chosen;
-    var binding;
-    if (photo.max_spacing_m <= cap) {
-      chosen = photo.max_spacing_m;
-      binding = "average_illuminance";
-    } else {
-      chosen = cap;
-      binding = "spacing_to_height";
-    }
-    var layout = checkLayout(chosen, height, widthM, arr);
-    var achieved = averageIlluminance(luminousFluxLm, uf, mf, chosen, widthM, n);
-    return {
-      arrangement: arr,
-      luminaires_per_span: n,
-      photometric_max_spacing_m: photo.max_spacing_m,
-      uniformity_cap_spacing_m: cap,
-      recommended_spacing_m: chosen,
-      binding_constraint: binding,
-      achieved_average_illuminance_lx: achieved.average_illuminance_lx,
-      layout: layout,
-      note: (
-        "Recommended spacing is the lesser of lumen-method S_max and " +
-        "H * max_S/H (max_S/H = " + formatG(maxRatio) + "). " +
-        "This is still a preliminary figure."
-      )
-    };
-  }
-
-  function luminairesForArea(
-    targetEAvgLx,
-    areaM2,
-    luminousFluxLm,
-    utilizationFactor,
-    maintenanceFactor,
-    luminairesPerMast
-  ) {
-    if (luminairesPerMast === undefined || luminairesPerMast === null) {
-      luminairesPerMast = 1;
-    }
-    var target = requirePositive("target_e_avg_lx", targetEAvgLx);
-    var area = requirePositive("area_m2", areaM2);
-    var phi = requirePositive("luminous_flux_lm", luminousFluxLm);
-    var uf = requireUnitInterval("utilization_factor", utilizationFactor);
-    var mf = requireUnitInterval("maintenance_factor", maintenanceFactor);
-    if (luminairesPerMast < 1) {
-      throw new Error("luminaires_per_mast must be an integer >= 1.");
-    }
-    var perMast = Math.trunc(luminairesPerMast);
-    var exact = (target * area) / (phi * uf * mf);
-    var nLuminaires = Math.max(1, Math.ceil(exact - 1e-12));
-    var nMasts = Math.max(1, Math.ceil(nLuminaires / perMast));
-    var installed = nMasts * perMast;
-    return {
-      target_illuminance_lx: target,
-      area_m2: area,
-      luminous_flux_lm: phi,
-      utilization_factor: uf,
-      maintenance_factor: mf,
-      exact_luminaire_count: exact,
-      luminaires_required: nLuminaires,
-      luminaires_per_mast: perMast,
-      masts_required: nMasts,
-      installed_luminaires: installed,
-      achieved_illuminance_lx: (installed * phi * uf * mf) / area,
-      formula: "N = (E_target * A) / (Phi * UF * MF)"
-    };
-  }
-
-  function suggestMastGrid(lengthM, widthM, mountingHeightM, spacingToHeight) {
-    if (spacingToHeight === undefined || spacingToHeight === null) {
-      spacingToHeight = 3.0;
-    }
-    var length = requirePositive("length_m", lengthM);
-    var width = requirePositive("width_m", widthM);
-    var height = requirePositive("mounting_height_m", mountingHeightM);
-    var ratio = requirePositive("spacing_to_height", spacingToHeight);
-    var target = ratio * height;
-    var nx = Math.max(1, Math.ceil(length / target - 1e-12));
-    var ny = Math.max(1, Math.ceil(width / target - 1e-12));
-    return {
-      length_m: length,
-      width_m: width,
-      mounting_height_m: height,
-      spacing_to_height: ratio,
-      target_spacing_m: target,
-      masts_along_length: nx,
-      masts_along_width: ny,
-      total_masts: nx * ny,
-      actual_spacing_length_m: length / nx,
-      actual_spacing_width_m: width / ny,
-      note: (
-        "Geometric planning grid only. Compare this mast count with the " +
-        "lumen-method count and use the more conservative figure, then " +
-        "verify with a point-by-point photometric calculation. " +
-        "Typical planning S/H for high-mast area lighting is about 2.5 to 3.5."
-      )
-    };
-  }
-
-  function clamp(value, lo, hi) {
-    return Math.max(lo, Math.min(hi, value));
-  }
-
-  function suggestArrangement(roadWidthM, mountingHeightM) {
-    var width = requirePositive("road_width_m", roadWidthM);
-    var height = requirePositive("mounting_height_m", mountingHeightM);
-    var ratio = width / height;
-    if (ratio <= 1.15) {
-      return "single_sided";
-    }
-    if (ratio <= 1.6) {
-      return "staggered";
-    }
-    return "opposite";
-  }
-
-  function suggestMountingHeight(roadWidthM, arrangement, targetSOverH) {
-    if (arrangement === undefined || arrangement === null || arrangement === "") {
-      arrangement = "single_sided";
-    }
-    if (targetSOverH === undefined || targetSOverH === null) {
-      targetSOverH = 3.5;
-    }
-    var width = requirePositive("road_width_m", roadWidthM);
-    var arr = requireOneOf("arrangement", arrangement, HEIGHT_ARRANGEMENTS);
-    var ratio = requirePositive("target_s_over_h", targetSOverH);
-    var notes = [
-      "Indicative practice only — not an EN 13201 or CIE 115 requirement.",
-      "Choose height together with luminaire optics, overhang, tilt and site constraints."
-    ];
-    var raw;
-    var height;
-    var band;
-    var comment;
-    if (arr === "single_sided") {
-      raw = width * 1.0;
-      height = clamp(raw, 6.0, 14.0);
-      band = [6.0, 14.0];
-      comment = (
-        "Single-sided columns on one verge or footway. " +
-        "Best when the road is not much wider than the mounting height."
-      );
-    } else if (arr === "staggered") {
-      raw = width * 0.75;
-      height = clamp(raw, 6.0, 14.0);
-      band = [6.0, 14.0];
-      comment = (
-        "Staggered columns on both sides, offset by about half a spacing. " +
-        "A usual choice for medium-width urban roads."
-      );
-    } else if (arr === "opposite") {
-      raw = width * 0.55;
-      height = clamp(raw, 8.0, 15.0);
-      band = [8.0, 15.0];
-      comment = (
-        "Opposite (paired) columns on both sides at the same stations. " +
-        "Suited to wider carriageways and multi-lane roads."
-      );
-    } else {
-      raw = width * 0.25;
-      height = clamp(raw, 18.0, 45.0);
-      band = [18.0, 45.0];
-      comment = (
-        "High-mast starting height for a large paved width or site dimension. " +
-        "Aiming, headframe capacity and lowering gear must be designed separately."
-      );
-      notes.push(
-        "For yards and interchanges, also run the high-mast area calculator " +
-        "on the full site rectangle, not only on a road width."
-      );
-    }
-    height = pyRound(height, 1);
-    var spacing = pyRound(height * ratio, 1);
-    var wH = width / height;
-    if (arr !== "high_mast") {
-      var layout = checkLayout(spacing, height, width, arr);
-      var fi;
-      for (fi = 0; fi < layout.flags.length; fi += 1) {
-        notes.push(layout.flags[fi]);
-      }
-    }
-    if (arr === "single_sided" && wH > 1.2) {
-      comment += " This width is on the high side for single-sided lighting; consider staggered or opposite.";
-    }
-    if (arr === "staggered" && wH <= 1.0) {
-      comment += " At this W/H, single-sided lighting may already be sufficient.";
-    }
-    return {
-      road_width_m: width,
-      arrangement: arr,
-      suggested_height_m: height,
-      typical_band_m: band,
-      suggested_spacing_m: spacing,
-      spacing_to_height_used: ratio,
-      width_to_height: wH,
-      arrangement_comment: comment,
-      notes: notes
-    };
-  }
-
-  return {
-    DEFAULT_Q0: DEFAULT_Q0,
-    STANDARD_NOTE: STANDARD_NOTE,
-    CLASS_ORDER: CLASS_ORDER,
-    formatG: formatG,
-    formatFixed: formatFixed,
-    pyRound: pyRound,
-    list_classes: listClasses,
-    get_lighting_class: getLightingClass,
-    luminance_to_approx_illuminance: luminanceToApproxIlluminance,
-    suggest_lighting_class: suggestLightingClass,
-    average_illuminance: averageIlluminance,
-    max_pole_spacing: maxPoleSpacing,
-    required_luminous_flux: requiredLuminousFlux,
-    luminaires_per_span_for: luminairesPerSpanFor,
-    check_layout: checkLayout,
-    recommended_spacing: recommendedSpacing,
-    spacing_capped_by_ratio: spacingCappedByRatio,
-    luminaires_for_area: luminairesForArea,
-    suggest_mast_grid: suggestMastGrid,
-    suggest_arrangement: suggestArrangement,
-    suggest_mounting_height: suggestMountingHeight
-  };
-});
-
-</script>
+<script src="calc.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1400,6 +530,26 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
     }
     html += "</dl>";
     el.innerHTML = html;
+  }
+  function appendProducts(outId, application, heightM) {
+    var r;
+    try {
+      r = SLC.suggest_product_categories(application, isFinite(heightM) && heightM > 0 ? heightM : null);
+    } catch (err) {
+      return;
+    }
+    var html = '<div class="products"><h3>Matching SOLARTODO product categories</h3><ul>';
+    var k;
+    for (k = 0; k < r.matches.length; k += 1) {
+      var m = r.matches[k];
+      html += '<li><a href="' + escapeHtml(m.url) + '" target="_blank" rel="noopener">' +
+        escapeHtml(m.label) + '</a> <span class="why">— ' + escapeHtml(m.reason) + '</span></li>';
+    }
+    html += '</ul><p class="pnote">' + escapeHtml(r.note) + '</p></div>';
+    document.getElementById(outId).insertAdjacentHTML("beforeend", html);
+  }
+  function familyToApplication(family) {
+    return family === "P" ? "pedestrian" : family === "C" ? "conflict_area" : "road";
   }
   function catchRun(outId, fn) {
     try {
@@ -1502,6 +652,7 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
         ["Nearby classes to review", r.alternatives.join(", ") || "none"],
         ["Caveats", r.caveats]
       ]);
+      appendProducts("out-suggest", familyToApplication(r.family), null);
     });
   });
 
@@ -1536,6 +687,7 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
         ["Layout notes", flags],
         ["Comment", r.note]
       ]);
+      appendProducts("out-space", "road", num("s-h"));
     });
   });
 
@@ -1567,6 +719,7 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
         ["Flags", flags],
         ["Notes", r.notes.join(" ")]
       ]);
+      appendProducts("out-layout", "road", num("l-h"));
     });
   });
 
@@ -1602,6 +755,7 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
         ["Conservative preliminary mast count", String(conservative) + "  (the larger of the lumen-method and grid counts; verify photometrically)"],
         ["Grid note", grid.note]
       ]);
+      appendProducts("out-mast", "area", num("h-h"));
     });
   });
 
@@ -1616,8 +770,65 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
         ["Comment", r.arrangement_comment],
         ["Notes", r.notes.join(" ")]
       ]);
+      appendProducts("out-height", r.arrangement === "high_mast" ? "area" : "road", r.suggested_height_m);
     });
   });
+  /* Shareable link (v1.1.0) */
+  var PRIMARY = {
+    "class": "btn-class", illum: "btn-illum", space: "btn-space",
+    layout: "btn-layout", mast: "btn-mast", height: "btn-height"
+  };
+  function activeTabKey() {
+    var sel = document.querySelector('.tabs button[aria-selected="true"]');
+    return sel ? sel.id.replace(/^tab-/, "") : "class";
+  }
+  function collectFields() {
+    var fields = {};
+    var els = document.querySelectorAll("main input[id], main select[id]");
+    var k;
+    for (k = 0; k < els.length; k += 1) {
+      fields[els[k].id] = els[k].value;
+    }
+    return fields;
+  }
+  function applyHash() {
+    var st = SLC.decode_share_state(window.location.hash);
+    var keys = Object.keys(st.fields);
+    if (!st.tab && !keys.length) {
+      return;
+    }
+    var k;
+    for (k = 0; k < keys.length; k += 1) {
+      var el = document.getElementById(keys[k]);
+      if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
+        el.value = st.fields[keys[k]];
+      }
+    }
+    if (st.tab && PRIMARY[st.tab] && document.getElementById("tab-" + st.tab)) {
+      activate("tab-" + st.tab);
+      document.getElementById(PRIMARY[st.tab]).click();
+    }
+  }
+  document.getElementById("btn-share").addEventListener("click", function () {
+    var hash = SLC.encode_share_state({ tab: activeTabKey(), fields: collectFields() });
+    var url = window.location.href.split("#")[0] + "#" + hash;
+    try {
+      window.history.replaceState(null, "", "#" + hash);
+    } catch (e) { /* sandboxed iframe: ignore */ }
+    var status = document.getElementById("share-status");
+    function done(msg) { status.textContent = msg; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        done("Link copied: " + url);
+      }, function () {
+        done("Copy this link: " + url);
+      });
+    } else {
+      done("Copy this link: " + url);
+    }
+  });
+  window.addEventListener("hashchange", applyHash);
+  applyHash();
 })();
 
 </script>

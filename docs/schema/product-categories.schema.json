@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SOLARTODO/street-lighting-calculator/blob/main/docs/schema/product-categories.schema.json",
+  "title": "suggest_product_categories result",
+  "description": "Output of street_lighting_calculator.suggest_product_categories (Python) and SLC.suggest_product_categories (JavaScript), version 1.1.0. Navigation links only: no prices, no model selection, no PV or battery sizing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["application", "mounting_height_m", "matches", "note"],
+  "properties": {
+    "application": {
+      "type": "string",
+      "enum": ["road", "conflict_area", "pedestrian", "area"],
+      "description": "Normalised application. Lighting-class family letters M, C and P map to road, conflict_area and pedestrian."
+    },
+    "mounting_height_m": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "description": "Mounting height used for the match, in metres, or null when not given."
+    },
+    "matches": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category_id", "label", "url", "reason"],
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "enum": [
+              "smart-streetlight",
+              "solar-streetlight",
+              "led-street-light-head",
+              "sectional-tapered-pole",
+              "smart-pole-configurator",
+              "high-mast-pole",
+              "courtyard-light"
+            ]
+          },
+          "label": {"type": "string"},
+          "url": {"type": "string", "format": "uri", "pattern": "^https://(mall\\.)?solartodo\\.com/"},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "note": {"type": "string"}
+  }
+}
