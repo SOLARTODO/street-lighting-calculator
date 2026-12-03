@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "street-lighting-calculator"
+version = "1.0.0"
+description = "Open-source street and area lighting calculator: lighting class selection, average illuminance (lux), pole spacing, high-mast layout."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "SOLARTODO LIMITED", email = "cinn@solartodo.com" }]
+keywords = [
+  "street-lighting",
+  "lighting-design",
+  "illuminance",
+  "en13201",
+  "pole-spacing",
+  "calculator",
+]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering",
+  "Intended Audience :: Science/Research",
+]
+dependencies = []
+
+[project.optional-dependencies]
+app = ["gradio>=4.0.0"]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://www.solartodo.com"
+Repository = "https://github.com/SOLARTODO/street-lighting-calculator"
+
+[project.scripts]
+street-lighting-calculator = "street_lighting_calculator.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["street_lighting_calculator*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
