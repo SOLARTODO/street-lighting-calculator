@@ -45,13 +45,21 @@ from .products import (
     ProductCategoryMatch,
     suggest_product_categories,
 )
+from .models import (
+    PRELIMINARY_LABEL,
+    list_models,
+    load_model_library,
+    suggest_models,
+)
 from .mounting import (
     MountingSuggestion,
     suggest_arrangement,
     suggest_mounting_height,
 )
 
-__version__ = "1.1.0"
+from .units import add_imperial, from_metric, to_metric, unit_label
+
+__version__ = "1.2.0"
 __all__ = [
     "DEFAULT_Q0",
     "LIGHTING_CLASSES",
@@ -63,13 +71,18 @@ __all__ = [
     "LightingClassCriteria",
     "MastGridSuggestion",
     "MountingSuggestion",
+    "PRELIMINARY_LABEL",
     "PRODUCT_CATEGORIES",
     "ProductCategoryMatch",
     "SpacingResult",
+    "add_imperial",
     "average_illuminance",
     "check_layout",
+    "from_metric",
     "get_lighting_class",
+    "list_models",
     "list_classes",
+    "load_model_library",
     "luminance_to_approx_illuminance",
     "luminaires_for_area",
     "luminaires_per_span_for",
@@ -80,7 +93,10 @@ __all__ = [
     "suggest_arrangement",
     "suggest_lighting_class",
     "suggest_mast_grid",
+    "suggest_models",
     "suggest_mounting_height",
     "suggest_product_categories",
+    "to_metric",
+    "unit_label",
     "__version__",
 ]

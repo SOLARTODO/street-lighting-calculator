@@ -4,6 +4,37 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — 2026-12-04
+
+### Added
+- **Metric / imperial unit switch.** The web app has a **Units** selector (m / ft, m2 / ft2,
+  lx / fc, km/h / mph). Switching converts the typed inputs (exactly, so m → ft → m is lossless),
+  relabels every field, shows results in the chosen system and hides results rendered in the old
+  unit. The unit is part of shareable links (`units=imperial`). New Python module
+  `street_lighting_calculator.units` (`to_metric`, `from_metric`, `unit_label`, `add_imperial`),
+  JavaScript `SLC.to_metric / from_metric / unit_label`, CLI `--units imperial` (imperial inputs,
+  results gain `*_ft`, `*_ft2`, `*_fc` next to the metric values) and `convert` command.
+  The engine stays metric; results are identical in both systems.
+- **Model library with downloads.** `suggest_models(application, mounting_height_m=None)`
+  (Python), `SLC.suggest_models` (JavaScript) and CLI `models` list 10 LANGLIDE street, high-mast and
+  pedestrian lighting models from the public catalog (generation 41) with **CAD DXF** (outline and
+  anchor template), **DIALux / Relux IES** and **IFC4** download links. Only links that answered
+  HTTP 200 are listed; product pages use the English path `https://langlide.com/en/products/…`.
+  Technical fields only (listed height, efficacy, distribution, beam, ULOR, CRI): no prices and no
+  PV or storage data. Data licence CC BY 4.0.
+- `tools/build_models.py` (rebuild the library from `langlide.com/ai/catalog.json`) and
+  `tools/check_links.py` (HTTP-check every link in the repository; all 75 returned 200).
+- Every calculator result and every model list now carries the label "Preliminary selection
+  reference only; construction must follow project-issued construction drawings."
+- Tests: `tests/test_units.py`, `tests/test_models.py`, `tests/js/test_units_models.js`,
+  `tests/js/test_ui_units.js` (jsdom, optional).
+
+### Changed
+- JSON-LD: version, `citation` (solartodo.com, langlide.com/en/), `isBasedOn` (LANGLIDE catalog),
+  copyright holder and two new features; README, Space card and CITATION.cff updated.
+- The Gradio app (`app.py`) shows the preliminary-selection label; the unit switch is available in
+  the static web app, the CLI and the Python API.
+
 ## [1.1.0] — 2026-12-03
 
 ### Added

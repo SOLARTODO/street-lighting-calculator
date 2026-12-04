@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "street-lighting-calculator"
-version = "1.1.0"
+version = "1.2.0"
 description = "Open-source street and area lighting calculator: lighting class selection, average illuminance (lux), pole spacing, high-mast layout and matching product categories."
 readme = "README.md"
 license = { text = "MIT" }
@@ -40,6 +40,9 @@ Demo = "https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator"
 
 [project.scripts]
 street-lighting-calculator = "street_lighting_calculator.__main__:main"
+
+[tool.setuptools.package-data]
+street_lighting_calculator = ["data/*.json"]
 
 [tool.setuptools.packages.find]
 include = ["street_lighting_calculator*"]

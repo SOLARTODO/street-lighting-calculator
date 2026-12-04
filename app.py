@@ -11,6 +11,7 @@ from pathlib import Path
 import gradio as gr
 
 from street_lighting_calculator import (
+    PRELIMINARY_LABEL,
     STANDARD_NOTE,
     average_illuminance,
     check_layout,
@@ -46,7 +47,7 @@ def _fmt(value: float, digits: int = 2) -> str:
 
 def _lines(rows: list[tuple[str, str]]) -> str:
     body = "\n".join(f"- **{k}:** {v}" for k, v in rows)
-    return body + f"\n\n*{DISCLAIMER}*"
+    return body + f"\n\n*{DISCLAIMER}*\n\n**{PRELIMINARY_LABEL}**"
 
 
 def run_class_lookup(class_id: str, q0: float) -> str:

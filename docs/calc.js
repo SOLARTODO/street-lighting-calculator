@@ -1023,7 +1023,135 @@
     return state;
   }
 
-  var VERSION = "1.1.0";
+  /* ---- Units: metric / imperial (mirrors street_lighting_calculator/units.py) ---- */
+  var M_PER_FT = 0.3048;
+  var M2_PER_FT2 = M_PER_FT * M_PER_FT;
+  var LX_PER_FC = 1.0 / M2_PER_FT2;
+  var KMH_PER_MPH = 1.609344;
+  var UNIT_SYSTEMS = ["metric", "imperial"];
+  var QUANTITIES = {
+    length: { metric: "m", imperial: "ft", perMetric: 1.0 / M_PER_FT },
+    area: { metric: "m2", imperial: "ft2", perMetric: 1.0 / M2_PER_FT2 },
+    illuminance: { metric: "lx", imperial: "fc", perMetric: 1.0 / LX_PER_FC },
+    speed: { metric: "km/h", imperial: "mph", perMetric: 1.0 / KMH_PER_MPH }
+  };
+
+  function unitSystem(system) {
+    var key = String(system).trim().toLowerCase();
+    if (UNIT_SYSTEMS.indexOf(key) === -1) {
+      throw new Error("units must be one of: " + UNIT_SYSTEMS.join(", ") + ". Got " + JSON.stringify(system) + ".");
+    }
+    return key;
+  }
+  function quantityOf(quantity) {
+    if (!Object.prototype.hasOwnProperty.call(QUANTITIES, quantity)) {
+      throw new Error("quantity must be one of: " + Object.keys(QUANTITIES).join(", ") + ". Got " + JSON.stringify(quantity) + ".");
+    }
+    return QUANTITIES[quantity];
+  }
+  function finiteNumber(value) {
+    var v = Number(value);
+    if (value === null || value === "" || !isFinite(v)) {
+      throw new Error("value must be a finite number, got " + String(value) + ".");
+    }
+    return v;
+  }
+  function unitLabel(quantity, system) {
+    return quantityOf(quantity)[unitSystem(system)];
+  }
+  function toMetric(quantity, value, system) {
+    var q = quantityOf(quantity);
+    var v = finiteNumber(value);
+    return unitSystem(system) === "metric" ? v : v / q.perMetric;
+  }
+  function fromMetric(quantity, value, system) {
+    var q = quantityOf(quantity);
+    var v = finiteNumber(value);
+    return unitSystem(system) === "metric" ? v : v * q.perMetric;
+  }
+
+  /* ---- Model library (data: models.js, built from langlide.com/ai/catalog.json) ---- */
+  var PRELIMINARY_LABEL = (
+    "Preliminary selection reference only; construction must follow " +
+    "project-issued construction drawings."
+  );
+  var MODEL_DOWNLOADS = [
+    ["cad_outline_dxf", "CAD outline (DXF)"],
+    ["cad_anchor_dxf", "CAD anchor template (DXF)"],
+    ["ies", "DIALux / Relux photometry (IES)"],
+    ["ifc", "BIM model (IFC4)"]
+  ];
+  function modelLibrary() {
+    var g = typeof globalThis !== "undefined" ? globalThis : (typeof window !== "undefined" ? window : {});
+    if (typeof g.SLC_MODELS === "object" && g.SLC_MODELS) {
+      return g.SLC_MODELS;
+    }
+    if (typeof module === "object" && module.exports && typeof require === "function") {
+      return require("./models.js");
+    }
+    return { models: [], source: "", source_generation: "", license: "CC BY 4.0" };
+  }
+  function listModels(application) {
+    var models = modelLibrary().models;
+    var out = [];
+    var k;
+    var app = null;
+    if (application !== null && application !== undefined) {
+      app = normaliseApplication(application);
+      app = app === "conflict_area" ? "road" : app;
+    }
+    for (k = 0; k < models.length; k += 1) {
+      if (app === null || models[k].application === app) {
+        out.push(models[k]);
+      }
+    }
+    return out;
+  }
+  function normaliseApplication(application) {
+    var app = String(application).trim();
+    if (Object.prototype.hasOwnProperty.call(FAMILY_TO_APPLICATION, app.toUpperCase())) {
+      app = FAMILY_TO_APPLICATION[app.toUpperCase()];
+    }
+    return requireOneOf("application", app, APPLICATIONS);
+  }
+  function suggestModels(application, mountingHeightM) {
+    var app = normaliseApplication(application);
+    var h = null;
+    if (mountingHeightM !== null && mountingHeightM !== undefined) {
+      h = requirePositive("mounting_height_m", mountingHeightM);
+    }
+    var pool;
+    if (h === null) {
+      pool = listModels(app);
+    } else if (app === "area" || h >= HIGH_MAST_MIN_HEIGHT_M) {
+      pool = listModels("area");
+    } else if (app === "pedestrian" && h <= COURTYARD_MAX_HEIGHT_M) {
+      pool = listModels("pedestrian");
+    } else {
+      pool = listModels("road");
+    }
+    var models = pool.slice();
+    if (h !== null) {
+      models.sort(function (a, b) {
+        var da = Math.abs((a.mounting_height_m === null ? h : a.mounting_height_m) - h);
+        var db = Math.abs((b.mounting_height_m === null ? h : b.mounting_height_m) - h);
+        if (da !== db) { return da - db; }
+        return a.code < b.code ? -1 : a.code > b.code ? 1 : 0;
+      });
+    }
+    var lib = modelLibrary();
+    return {
+      application: app,
+      mounting_height_m: h,
+      models: models,
+      source: lib.source,
+      source_generation: lib.source_generation,
+      license: lib.license,
+      note: PRELIMINARY_LABEL
+    };
+  }
+
+  var VERSION = "1.2.0";
 
   return {
     VERSION: VERSION,
@@ -1050,6 +1178,15 @@
     suggest_arrangement: suggestArrangement,
     suggest_mounting_height: suggestMountingHeight,
     suggest_product_categories: suggestProductCategories,
+    PRELIMINARY_LABEL: PRELIMINARY_LABEL,
+    MODEL_DOWNLOADS: MODEL_DOWNLOADS,
+    QUANTITIES: QUANTITIES,
+    UNIT_SYSTEMS: UNIT_SYSTEMS,
+    unit_label: unitLabel,
+    to_metric: toMetric,
+    from_metric: fromMetric,
+    list_models: listModels,
+    suggest_models: suggestModels,
     encode_share_state: encodeShareState,
     decode_share_state: decodeShareState
   };

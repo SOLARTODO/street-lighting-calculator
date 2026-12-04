@@ -1,6 +1,6 @@
 # Street Lighting Calculator
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-street--lighting--calculator-yellow)](https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator)
 
@@ -57,6 +57,20 @@ $ street-lighting-calculator products pedestrian --height 4
 **Copy shareable link** stores the active calculator and every input in the URL fragment, for example
 `https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator#tab=space&s-arr=opposite&s-e=15&s-h=10`.
 Opening the link restores the inputs and re-runs that calculator. The fragment never leaves the browser; only known input ids and short values are accepted.
+
+## Metric / imperial units (new in 1.2.0)
+
+The **Units** selector at the top of the web app switches every length, area, illuminance and speed input between metric (m, m2, lx, km/h) and imperial (ft, ft2, fc, mph). Switching converts the numbers already typed, relabels the fields and shows results in the chosen system; the calculation engine itself stays metric, so a result is identical in both systems. The choice is stored in shareable links (`units=imperial`). Exact factors: 1 ft = 0.3048 m, 1 fc = 1 lm/ft2 = 10.7639 lx, 1 mph = 1.609344 km/h.
+
+In Python: `to_metric(quantity, value, system)`, `from_metric(...)`, `unit_label(...)` and `add_imperial(result)`. On the command line `street-lighting-calculator --units imperial layout --spacing 105 --height 32.8 --width 23` reads imperial inputs and adds `*_ft`, `*_ft2` and `*_fc` values next to the metric ones; `street-lighting-calculator convert length 30` converts a single value.
+
+## Model library with CAD, IES and IFC downloads (new in 1.2.0)
+
+Under each result the web app lists LANGLIDE street, high-mast and pedestrian lighting models for the application and mounting height, closest listed height first, with direct downloads where the product JSON provides them: **CAD DXF** (outline and anchor template), **DIALux / Relux IES photometry** and **IFC4 BIM**. Every link was checked for HTTP 200 when the library was built, and product pages use the English path `https://langlide.com/en/products/...`. Python: `suggest_models(application, mounting_height_m=None)`; command line: `street-lighting-calculator models road --height 9`.
+
+The 10 models (generation 41 of [langlide.com/ai/catalog.json](https://langlide.com/ai/catalog.json), retrieved 2026-12-04) carry technical fields only: listed mounting height, luminous efficacy, optical distribution, beam angle, ULOR and CRI. No prices, and no solar-panel or battery data. Rebuild with `python tools/build_models.py --date YYYY-MM-DD`; check every link in the repository with `python tools/check_links.py`. Data licence: CC BY 4.0 (attribution: SOLARTODO LIMITED, <https://solartodo.com>, <https://langlide.com/en/>).
+
+**Preliminary selection reference only; construction must follow project-issued construction drawings.**
 
 ## Formulas
 
@@ -235,6 +249,7 @@ street lighting calculator, road lighting calculator, pole spacing calculator, a
 - [ROADMAP.md](ROADMAP.md) — planned features
 - [docs/schema/](docs/schema/) — JSON Schema for machine-readable outputs
 - [CITATION.cff](CITATION.cff) — citation metadata
+- `tools/build_models.py`, `tools/check_links.py` — rebuild the model library, check every link
 
 ## Citation
 
@@ -242,7 +257,7 @@ See [CITATION.cff](CITATION.cff). If you use this software in a paper or a desig
 
 ## Licence
 
-[MIT](LICENSE) — Copyright (c) 2026 SOLARTODO LIMITED.
+Code: [MIT](LICENSE) — Copyright (c) 2026 SOLARTODO LIMITED. Model-library data (`street_lighting_calculator/data/models.json`, `docs/models.js`): CC BY 4.0, SOLARTODO LIMITED / LANGLIDE.
 
 ## About SOLARTODO LIMITED
 

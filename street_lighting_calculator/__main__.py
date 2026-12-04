@@ -17,8 +17,11 @@ from . import (
     suggest_lighting_class,
     suggest_mast_grid,
     suggest_mounting_height,
+    suggest_models,
     suggest_product_categories,
 )
+from .models import PRELIMINARY_LABEL
+from .units import QUANTITIES, UNIT_SYSTEMS, add_imperial, from_metric, to_metric
 
 
 def _add_lumen_args(p: argparse.ArgumentParser, *, spacing: bool, target: bool) -> None:
@@ -40,6 +43,11 @@ def _build_parser() -> argparse.ArgumentParser:
             "Open-source street and area lighting calculator: lighting class, "
             "average illuminance, pole spacing, layout, high-mast and mounting height."
         ),
+    )
+    parser.add_argument(
+        "--units", choices=UNIT_SYSTEMS, default="metric",
+        help="Unit system for inputs: metric (m, m2, lx, km/h) or imperial (ft, ft2, fc, mph). "
+             "With imperial, results also carry *_ft, *_ft2 and *_fc values next to the metric ones.",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -98,6 +106,19 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_prod.add_argument("--height", type=float, default=None, help="Mounting height in metres (optional).")
 
+    p_mod = sub.add_parser(
+        "models",
+        help="LANGLIDE street-lighting models with CAD DXF, IES and IFC4 download links.",
+    )
+    p_mod.add_argument("application", help="road, conflict_area, pedestrian, area (or a class family M / C / P).")
+    p_mod.add_argument("--height", type=float, default=None, help="Mounting height (in --units); closest models first.")
+
+    p_cv = sub.add_parser("convert", help="Convert a value between metric and imperial.")
+    p_cv.add_argument("quantity", choices=sorted(QUANTITIES))
+    p_cv.add_argument("value", type=float)
+    p_cv.add_argument("--to", dest="to_system", choices=UNIT_SYSTEMS, default=None,
+                      help="Target system (default: the opposite of --units).")
+
     p_h = sub.add_parser("height", help="Indicative mounting height versus road width.")
     p_h.add_argument("--width", type=float, required=True)
     p_h.add_argument("--arrangement", default="single_sided", choices=["single_sided", "staggered", "opposite", "high_mast"])
@@ -106,13 +127,39 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _print(obj: object) -> None:
+#: argparse attribute -> quantity, for inputs that change with the unit system.
+_INPUT_QUANTITY = {
+    "spacing": "length", "width": "length", "height": "length", "length": "length",
+    "area": "area", "e_avg": "illuminance", "speed": "speed",
+}
+
+
+def _inputs_to_metric(args: argparse.Namespace) -> None:
+    if args.units == "metric" or args.cmd == "convert":
+        return
+    for name, quantity in _INPUT_QUANTITY.items():
+        value = getattr(args, name, None)
+        if value is not None:
+            setattr(args, name, to_metric(quantity, value, args.units))
+
+
+def _emit(obj: object, units: str = "metric") -> None:
+    if units == "imperial":
+        obj = add_imperial(obj)
+    if isinstance(obj, dict):
+        obj = {**obj, "preliminary_note": PRELIMINARY_LABEL}
+    else:
+        print(PRELIMINARY_LABEL, file=sys.stderr)
     print(json.dumps(obj, indent=2, sort_keys=False))
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     try:
+        _inputs_to_metric(args)
+        def _print(obj: object) -> None:
+            _emit(obj, args.units)
+
         if args.cmd == "class":
             _print(get_lighting_class(args.class_id, q0=args.q0).as_dict())
         elif args.cmd == "list-classes":
@@ -172,6 +219,20 @@ def main(argv: list[str] | None = None) -> int:
             )
         elif args.cmd == "products":
             _print(suggest_product_categories(args.application, args.height))
+        elif args.cmd == "models":
+            _print(suggest_models(args.application, args.height))
+        elif args.cmd == "convert":
+            src = args.units
+            dst = args.to_system or ("imperial" if src == "metric" else "metric")
+            metric_value = to_metric(args.quantity, args.value, src)
+            _print({
+                "quantity": args.quantity,
+                "input": {"value": args.value, "unit": QUANTITIES[args.quantity][0 if src == "metric" else 1]},
+                "output": {
+                    "value": from_metric(args.quantity, metric_value, dst),
+                    "unit": QUANTITIES[args.quantity][0 if dst == "metric" else 1],
+                },
+            })
         else:
             return 2
     except ValueError as exc:

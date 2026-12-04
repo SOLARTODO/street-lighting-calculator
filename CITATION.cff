@@ -2,9 +2,15 @@ cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 type: software
 title: Street Lighting Calculator
-version: 1.1.0
+version: 1.2.0
 license: MIT
-date-released: "2026-12-03"
+references:
+  - type: data
+    title: LANGLIDE machine-readable product catalog (street lighting models)
+    url: "https://langlide.com/en/"
+    publisher:
+      name: SOLARTODO LIMITED
+date-released: "2026-12-04"
 repository-code: "https://github.com/SOLARTODO/street-lighting-calculator"
 url: "https://www.solartodo.com"
 abstract: >

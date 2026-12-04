@@ -28,10 +28,11 @@
     "applicationCategory": "EngineeringApplication",
     "applicationSubCategory": "Outdoor lighting design",
     "operatingSystem": "Web browser",
-    "softwareVersion": "1.1.0",
-    "dateModified": "2026-12-03",
+    "softwareVersion": "1.2.0",
+    "dateModified": "2026-12-04",
     "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
+    "copyrightHolder": {"@type": "Organization", "name": "SOLARTODO LIMITED"},
     "url": "https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator",
     "sameAs": ["https://github.com/SOLARTODO/street-lighting-calculator"],
     "codeRepository": "https://github.com/SOLARTODO/street-lighting-calculator",
@@ -47,7 +48,9 @@
       "High-mast luminaire and mast count",
       "Mounting height versus road width",
       "Matching SOLARTODO product category pages",
-      "Shareable link with all inputs"
+      "Shareable link with all inputs",
+      "Metric and imperial unit switch (m / ft, lx / fc, km/h / mph)",
+      "LANGLIDE lighting model list with CAD DXF, DIALux IES and IFC4 download links"
     ],
     "author": {
       "@type": "Organization",
@@ -60,6 +63,11 @@
       "name": "SOLARTODO LIMITED",
       "url": "https://www.solartodo.com"
     },
+    "citation": [
+      {"@type": "WebSite", "name": "SOLARTODO", "url": "https://solartodo.com"},
+      {"@type": "WebSite", "name": "LANGLIDE (English)", "url": "https://langlide.com/en/"}
+    ],
+    "isBasedOn": {"@type": "Dataset", "name": "LANGLIDE machine-readable product catalog", "url": "https://langlide.com/ai/catalog.json", "license": "https://creativecommons.org/licenses/by/4.0/", "creator": {"@type": "Organization", "name": "SOLARTODO LIMITED"}},
     "about": [
       {"@type": "Thing", "name": "Street lighting", "url": "https://solartodo.com/products/smart-streetlight"},
       {"@type": "Thing", "name": "Smart street lighting engineering guide", "url": "https://solartodo.com/guides/smart-streetlight-engineering-guide"}
@@ -226,6 +234,11 @@ button.secondary {
 .products ul { margin: 0 0 0.4rem; padding-left: 1.1rem; }
 .products li { margin: 0.15rem 0; }
 .products .why { color: var(--muted); }
+.unit-switch { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.unit-switch select { padding: 0.3rem 0.4rem; }
+.prelim { color: var(--warn); font-size: 0.85rem; margin: 0.6rem 0 0; font-weight: 600; }
+.models-list li { margin: 0.35rem 0; }
+.models-list .dl a { margin-right: 0.6rem; white-space: nowrap; }
 .products .pnote { color: var(--muted); font-size: 0.85rem; margin: 0; }
 .result dl { margin: 0; display: grid; grid-template-columns: 12.5rem 1fr; gap: 0.25rem 0.8rem; }
 .result dt { color: var(--muted); font-weight: 600; }
@@ -285,6 +298,12 @@ footer a { color: var(--gold); }
       <button type="button" role="tab" id="tab-height" aria-controls="panel-height" aria-selected="false">Mounting height</button>
     </div>
     <div class="share-bar">
+      <label class="unit-switch">Units
+        <select id="units" aria-label="Unit system">
+          <option value="metric" selected>Metric (m, lx)</option>
+          <option value="imperial">Imperial (ft, fc)</option>
+        </select>
+      </label>
       <button type="button" class="secondary" id="btn-share">Copy shareable link</button>
       <span id="share-status" role="status" aria-live="polite"></span>
     </div>
@@ -313,8 +332,8 @@ footer a { color: var(--gold); }
             <option value="pedestrian_or_residential">pedestrian_or_residential</option>
           </select>
         </label>
-        <label>Design speed (km/h), 0 if unknown
-          <input id="sug-speed" type="number" value="50" min="0" step="1">
+        <label>Design speed (<span class="u" data-q="speed">km/h</span>), 0 if unknown
+          <input data-q="speed" id="sug-speed" type="number" value="50" min="0" step="1">
         </label>
         <label>Traffic volume
           <select id="sug-volume">
@@ -343,8 +362,8 @@ footer a { color: var(--gold); }
         <label>Luminaire flux Phi (lm)<input id="e-flux" type="number" value="18000" min="0" step="1"></label>
         <label>Utilization factor UF<input id="e-uf" type="number" value="0.48" min="0" max="1" step="0.01"></label>
         <label>Maintenance factor MF<input id="e-mf" type="number" value="0.80" min="0" max="1" step="0.01"></label>
-        <label>Pole spacing S (m)<input id="e-s" type="number" value="32" min="0" step="0.1"></label>
-        <label>Road / strip width W (m)<input id="e-w" type="number" value="7" min="0" step="0.1"></label>
+        <label>Pole spacing S (<span class="u" data-q="length">m</span>)<input data-q="length" id="e-s" type="number" value="32" min="0" step="0.1"></label>
+        <label>Road / strip width W (<span class="u" data-q="length">m</span>)<input data-q="length" id="e-w" type="number" value="7" min="0" step="0.1"></label>
         <label>Luminaires per span n<input id="e-n" type="number" value="1" min="1" step="1"></label>
       </div>
       <div class="actions"><button type="button" class="primary" id="btn-illum">Calculate E_avg</button></div>
@@ -358,9 +377,9 @@ footer a { color: var(--gold); }
         <label>Luminaire flux Phi (lm)<input id="s-flux" type="number" value="18000" min="0" step="1"></label>
         <label>Utilization factor UF<input id="s-uf" type="number" value="0.48" min="0" max="1" step="0.01"></label>
         <label>Maintenance factor MF<input id="s-mf" type="number" value="0.80" min="0" max="1" step="0.01"></label>
-        <label>Target E_avg (lx)<input id="s-e" type="number" value="15" min="0" step="0.1"></label>
-        <label>Road width W (m)<input id="s-w" type="number" value="7" min="0" step="0.1"></label>
-        <label>Mounting height H (m)<input id="s-h" type="number" value="10" min="0" step="0.1"></label>
+        <label>Target E_avg (<span class="u" data-q="illuminance">lx</span>)<input data-q="illuminance" id="s-e" type="number" value="15" min="0" step="0.1"></label>
+        <label>Road width W (<span class="u" data-q="length">m</span>)<input data-q="length" id="s-w" type="number" value="7" min="0" step="0.1"></label>
+        <label>Mounting height H (<span class="u" data-q="length">m</span>)<input data-q="length" id="s-h" type="number" value="10" min="0" step="0.1"></label>
         <label>Arrangement
           <select id="s-arr">
             <option value="single_sided">single_sided</option>
@@ -369,7 +388,7 @@ footer a { color: var(--gold); }
           </select>
         </label>
         <label>Maximum S/H cap<input id="s-ratio" type="number" value="4" min="0" step="0.1"></label>
-        <label>Chosen spacing S for required flux (m)<input id="s-chosen" type="number" value="32" min="0" step="0.1"></label>
+        <label>Chosen spacing S for required flux (<span class="u" data-q="length">m</span>)<input data-q="length" id="s-chosen" type="number" value="32" min="0" step="0.1"></label>
       </div>
       <div class="actions">
         <button type="button" class="primary" id="btn-space">Calculate spacing</button>
@@ -382,9 +401,9 @@ footer a { color: var(--gold); }
       <h2>Layout check and arrangement suggestion</h2>
       <p class="note">Checks S/H and W/H for single-sided, staggered or opposite layouts. A planning S/H of about 3 to 4 is common; above 4 review uniformity, and above 5 the ratio is often too wide. You can also ask for a preliminary arrangement from width and height.</p>
       <div class="grid">
-        <label>Spacing S (m)<input id="l-s" type="number" value="32" min="0" step="0.1"></label>
-        <label>Mounting height H (m)<input id="l-h" type="number" value="10" min="0" step="0.1"></label>
-        <label>Road width W (m)<input id="l-w" type="number" value="7" min="0" step="0.1"></label>
+        <label>Spacing S (<span class="u" data-q="length">m</span>)<input data-q="length" id="l-s" type="number" value="32" min="0" step="0.1"></label>
+        <label>Mounting height H (<span class="u" data-q="length">m</span>)<input data-q="length" id="l-h" type="number" value="10" min="0" step="0.1"></label>
+        <label>Road width W (<span class="u" data-q="length">m</span>)<input data-q="length" id="l-w" type="number" value="7" min="0" step="0.1"></label>
         <label>Arrangement
           <select id="l-arr">
             <option value="single_sided" selected>single_sided</option>
@@ -404,14 +423,14 @@ footer a { color: var(--gold); }
       <h2>High-mast and area lighting</h2>
       <p class="note">N = (E_target × A) / (Phi × UF × MF), rounded up, plus a geometric mast grid at a chosen S/H (about 2.5–3.5 is a common high-mast planning starting point). Take the more conservative mast count.</p>
       <div class="grid">
-        <label>Target E_avg (lx)<input id="h-e" type="number" value="20" min="0" step="0.1"></label>
-        <label>Site length (m)<input id="h-len" type="number" value="120" min="0" step="0.1"></label>
-        <label>Site width (m)<input id="h-w" type="number" value="80" min="0" step="0.1"></label>
+        <label>Target E_avg (<span class="u" data-q="illuminance">lx</span>)<input data-q="illuminance" id="h-e" type="number" value="20" min="0" step="0.1"></label>
+        <label>Site length (<span class="u" data-q="length">m</span>)<input data-q="length" id="h-len" type="number" value="120" min="0" step="0.1"></label>
+        <label>Site width (<span class="u" data-q="length">m</span>)<input data-q="length" id="h-w" type="number" value="80" min="0" step="0.1"></label>
         <label>Flux per luminaire Phi (lm)<input id="h-flux" type="number" value="90000" min="0" step="1"></label>
         <label>Utilization factor UF<input id="h-uf" type="number" value="0.55" min="0" max="1" step="0.01"></label>
         <label>Maintenance factor MF<input id="h-mf" type="number" value="0.75" min="0" max="1" step="0.01"></label>
         <label>Luminaires per mast<input id="h-per" type="number" value="6" min="1" step="1"></label>
-        <label>Mounting height H (m)<input id="h-h" type="number" value="25" min="0" step="0.1"></label>
+        <label>Mounting height H (<span class="u" data-q="length">m</span>)<input data-q="length" id="h-h" type="number" value="25" min="0" step="0.1"></label>
         <label>Grid S/H<input id="h-ratio" type="number" value="3" min="0" step="0.1"></label>
       </div>
       <div class="actions"><button type="button" class="primary" id="btn-mast">Calculate high-mast</button></div>
@@ -422,7 +441,7 @@ footer a { color: var(--gold); }
       <h2>Mounting height versus road width</h2>
       <p class="note">Indicative mounting height and a planning spacing from a chosen S/H. These bands are design practice, not a standard table.</p>
       <div class="grid">
-        <label>Road or site width (m)<input id="m-w" type="number" value="7" min="0" step="0.1"></label>
+        <label>Road or site width (<span class="u" data-q="length">m</span>)<input data-q="length" id="m-w" type="number" value="7" min="0" step="0.1"></label>
         <label>Arrangement
           <select id="m-arr">
             <option value="single_sided" selected>single_sided</option>
@@ -460,6 +479,10 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       <p>Classes <strong>M1–M6</strong> (traffic-route luminance), <strong>C0–C5</strong> (conflict-area illuminance) and <strong>P1–P6</strong> (pedestrian illuminance) use figures commonly associated with <strong>EN 13201-2</strong> and, in spirit, with <strong>CIE 115</strong>. For M classes, a rough illuminance estimate is E_approx = L_avg / q0, with a default q0 of 0.07 cd/(m2.lx) typical of a CIE C2 / R3 asphaltic surface. Confirm every figure in the current official standard, including any national annex. Glare (threshold increment) and edge / surround criteria are not computed here.</p>
       <h3>Matching product categories</h3>
       <p>After a result, the page lists the public SOLARTODO category pages that fit the application and mounting height: courtyard and garden lights for low pedestrian paths (up to about 5 m), LED street light heads, poles and smart poles for roads (about 6–14 m), and high-mast poles for large areas or heights from about 15 m. This is navigation only. It does not pick a model, quote prices, or size solar panels or batteries.</p>
+      <h3>Metric and imperial units</h3>
+      <p>The <strong>Units</strong> selector converts every length (m / ft), area (m2 / ft2), illuminance (lx / fc) and speed (km/h / mph) input and shows results in the chosen system. The engine is always metric, so results are identical in both systems. 1 ft = 0.3048 m, 1 fc = 1 lm/ft2 = 10.7639 lx. Changing units hides old results so a number is never read in the wrong unit.</p>
+      <h3>Model library and downloads</h3>
+      <p>Under each result the page lists LANGLIDE lighting models for the application and mounting height, closest listed height first, with <strong>CAD DXF</strong>, <strong>DIALux / Relux IES</strong> and <strong>IFC4</strong> download links where the manufacturer publishes them. Product pages use the English path <code>https://langlide.com/en/products/…</code>. Data come from the public <a href="https://langlide.com/ai/catalog.json">LANGLIDE catalog</a> (CC BY 4.0, SOLARTODO LIMITED) and carry technical fields only: no prices and no solar-panel or battery data. The downloads are links to the manufacturer; this page makes no other network request. <strong>Preliminary selection reference only; construction must follow project-issued construction drawings.</strong></p>
       <h3>Shareable link</h3>
       <p><strong>Copy shareable link</strong> stores the active tab and every input in the URL fragment (after <code>#</code>), so a colleague opening the link sees the same inputs and result. Nothing is sent to a server.</p>
       <h3>Limitations</h3>
@@ -474,22 +497,34 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
   </main>
   <footer>
     <div class="foot-inner">
-      <p>Version 1.1.0 · Open-source (MIT) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a> · Source, tests and Python package: <a href="https://github.com/SOLARTODO/street-lighting-calculator">GitHub</a> · <a href="https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md">Changelog</a></p>
-      <p>Related: <a href="https://solartodo.com/products/smart-streetlight">smart street lights</a> · <a href="https://solartodo.com/products/solar-streetlight">solar street lights</a> · <a href="https://mall.solartodo.com/c/led-street-light-head">LED street light heads</a> · <a href="https://mall.solartodo.com/c/solar-courtyard-light">courtyard lights</a> · <a href="https://mall.solartodo.com/p/pole-high-mast">high-mast pole</a> · <a href="https://solartodo.com/guides/smart-streetlight-engineering-guide">smart streetlight engineering guide</a></p>
+      <p>Version 1.2.0 · Open-source (MIT code, CC BY 4.0 model data) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a> · Source, tests and Python package: <a href="https://github.com/SOLARTODO/street-lighting-calculator">GitHub</a> · <a href="https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md">Changelog</a></p>
+      <p>Related: <a href="https://solartodo.com/products/smart-streetlight">smart street lights</a> · <a href="https://solartodo.com/products/solar-streetlight">solar street lights</a> · <a href="https://langlide.com/en/">LANGLIDE (English)</a> · <a href="https://mall.solartodo.com/c/led-street-light-head">LED street light heads</a> · <a href="https://mall.solartodo.com/c/solar-courtyard-light">courtyard lights</a> · <a href="https://mall.solartodo.com/p/pole-high-mast">high-mast pole</a> · <a href="https://solartodo.com/guides/smart-streetlight-engineering-guide">smart streetlight engineering guide</a></p>
     </div>
   </footer>
 
+<script src="models.js"></script>
 <script src="calc.js"></script>
 <script>
 (function () {
   "use strict";
   var SLC = window.SLC;
 
+  var units = "metric";
   function num(id) {
     var el = document.getElementById(id);
     var v = parseFloat(el.value);
+    var q = el.getAttribute("data-q");
+    if (q && isFinite(v)) {
+      return SLC.to_metric(q, v, units);   /* the engine is metric */
+    }
     return v;
   }
+  function uShow(quantity, metricValue, digits) {
+    return fmt(SLC.from_metric(quantity, metricValue, units), digits) + " " + SLC.unit_label(quantity, units);
+  }
+  function uL(v, d) { return uShow("length", v, d); }
+  function uE(v, d) { return uShow("illuminance", v, d); }
+  function uA(v, d) { return uShow("area", v, d); }
   function str(id) {
     return document.getElementById(id).value;
   }
@@ -529,7 +564,43 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       html += "<dt>" + escapeHtml(rows[i][0]) + "</dt><dd>" + escapeHtml(rows[i][1]) + "</dd>";
     }
     html += "</dl>";
+    html += '<p class="prelim">' + escapeHtml(SLC.PRELIMINARY_LABEL) + "</p>";
     el.innerHTML = html;
+  }
+  function modelsHtml(application, heightM) {
+    var r;
+    try {
+      r = SLC.suggest_models(application, heightM);
+    } catch (err) {
+      return "";
+    }
+    if (!r.models.length) {
+      return "";
+    }
+    var html = '<div class="products"><h3>LANGLIDE models with CAD, IES and IFC downloads</h3><ul class="models-list">';
+    var k;
+    var d;
+    for (k = 0; k < r.models.length; k += 1) {
+      var m = r.models[k];
+      var facts = [];
+      if (m.mounting_height_m !== null) { facts.push("listed height " + uL(m.mounting_height_m, 1)); }
+      if (m.distribution) { facts.push(m.distribution); }
+      if (m.ulor_pct !== null) { facts.push("ULOR " + m.ulor_pct + "%"); }
+      html += '<li><a href="' + escapeHtml(m.page_url) + '" target="_blank" rel="noopener">' +
+        escapeHtml(m.code + " " + m.name) + '</a> <span class="why">— ' + escapeHtml(facts.join(", ")) + '</span><br><span class="dl">';
+      for (d = 0; d < SLC.MODEL_DOWNLOADS.length; d += 1) {
+        var key = SLC.MODEL_DOWNLOADS[d][0];
+        if (m.downloads[key]) {
+          html += '<a href="' + escapeHtml(m.downloads[key]) + '" target="_blank" rel="noopener">' +
+            escapeHtml(SLC.MODEL_DOWNLOADS[d][1]) + '</a>';
+        }
+      }
+      html += '</span></li>';
+    }
+    html += '</ul><p class="pnote">Technical data from the public LANGLIDE catalog (generation ' +
+      escapeHtml(r.source_generation) + '), CC BY 4.0, SOLARTODO LIMITED. No prices. ' +
+      escapeHtml(r.note) + '</p></div>';
+    return html;
   }
   function appendProducts(outId, application, heightM) {
     var r;
@@ -546,6 +617,7 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
         escapeHtml(m.label) + '</a> <span class="why">— ' + escapeHtml(m.reason) + '</span></li>';
     }
     html += '</ul><p class="pnote">' + escapeHtml(r.note) + '</p></div>';
+    html += modelsHtml(application, isFinite(heightM) && heightM > 0 ? heightM : null);
     document.getElementById(outId).insertAdjacentHTML("beforeend", html);
   }
   function familyToApplication(family) {
@@ -570,6 +642,56 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
     }
     select.appendChild(opt);
   }
+
+  /* Unit switch (v1.2.0): inputs convert, labels relabel, the engine stays metric. */
+  var ROUND = { length: 3, area: 2, illuminance: 4, speed: 2 };
+  function relabelUnits() {
+    var spans = document.querySelectorAll("span.u[data-q]");
+    var s;
+    for (s = 0; s < spans.length; s += 1) {
+      spans[s].textContent = SLC.unit_label(spans[s].getAttribute("data-q"), units);
+    }
+    var ins = document.querySelectorAll("input[data-q]");
+    for (s = 0; s < ins.length; s += 1) {
+      if (ins[s].getAttribute("data-q") === "illuminance") {
+        ins[s].step = units === "imperial" ? "0.01" : "0.1";
+      }
+    }
+  }
+  function setUnits(next, convertValues) {
+    if (next === units) {
+      return;
+    }
+    var ins = document.querySelectorAll("input[data-q]");
+    var s;
+    for (s = 0; convertValues && s < ins.length; s += 1) {
+      var v = parseFloat(ins[s].value);
+      if (isFinite(v)) {
+        var q = ins[s].getAttribute("data-q");
+        var el = ins[s];
+        /* keep the exact metric value while the shown number is untouched, so m -> ft -> m is lossless */
+        var metric = (el.getAttribute("data-shown") === el.value && el.getAttribute("data-metric") !== null)
+          ? parseFloat(el.getAttribute("data-metric"))
+          : SLC.to_metric(q, v, units);
+        el.value = String(Number(SLC.from_metric(q, metric, next).toFixed(ROUND[q])));
+        el.setAttribute("data-metric", String(metric));
+        el.setAttribute("data-shown", el.value);
+      }
+    }
+    units = next;
+    document.getElementById("units").value = next;
+    relabelUnits();
+    var outs = document.querySelectorAll(".result");
+    for (s = 0; s < outs.length; s += 1) {
+      outs[s].hidden = true;   /* old results were rendered in the previous unit */
+    }
+  }
+  document.getElementById("units").addEventListener("change", function (ev) {
+    var before = units;
+    var next = ev.target.value;
+    units = before;
+    setUnits(next, true);
+  });
 
   var tabs = document.querySelectorAll(".tabs button");
   var panels = {
@@ -606,7 +728,7 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
         rows.push(["Maintained average luminance L_avg", fmt(c.average_luminance_cd_m2, 2) + " cd/m2"]);
       }
       if (c.average_illuminance_lx !== null) {
-        rows.push(["Maintained average illuminance E_avg", fmt(c.average_illuminance_lx, 2) + " lx"]);
+        rows.push(["Maintained average illuminance E_avg", uE(c.average_illuminance_lx, 2)]);
       }
       if (c.overall_uniformity_uo !== null) {
         var uoLabel = c.family === "P" ? "Implied Emin / E_avg" : "Overall uniformity Uo";
@@ -616,10 +738,10 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
         rows.push(["Longitudinal uniformity Ul", fmt(c.longitudinal_uniformity_ul, 2)]);
       }
       if (c.minimum_illuminance_lx !== null) {
-        rows.push(["Minimum illuminance Emin", fmt(c.minimum_illuminance_lx, 2) + " lx"]);
+        rows.push(["Minimum illuminance Emin", uE(c.minimum_illuminance_lx, 2)]);
       }
       if (c.family === "M" && c.approximate_illuminance_lx !== null) {
-        rows.push(["Approximate average illuminance", fmt(c.approximate_illuminance_lx, 2) + " lx  (E approx. = L_avg / q0)"]);
+        rows.push(["Approximate average illuminance", uE(c.approximate_illuminance_lx, 2) + "  (E approx. = L_avg / q0)"]);
       }
       rows.push(["Source", c.source_note]);
       show("out-class", rows);
@@ -643,7 +765,7 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       var c = r.criteria;
       var target = c.average_luminance_cd_m2 !== null
         ? fmt(c.average_luminance_cd_m2, 2) + " cd/m2"
-        : fmt(c.average_illuminance_lx, 2) + " lx";
+        : uE(c.average_illuminance_lx, 2) + "";
       show("out-suggest", [
         ["Suggested class", r.suggested_class],
         ["Family", r.family],
@@ -661,9 +783,9 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       var r = SLC.average_illuminance(num("e-flux"), num("e-uf"), num("e-mf"), num("e-s"), num("e-w"), num("e-n"));
       show("out-illum", [
         ["Formula", r.formula],
-        ["Average illuminance E_avg", fmt(r.average_illuminance_lx, 3) + " lx"],
+        ["Average illuminance E_avg", uE(r.average_illuminance_lx, 3)],
         ["Useful flux (Phi * n * UF * MF)", fmt(r.useful_flux_lm, 1) + " lm"],
-        ["Lit area (S * W)", fmt(r.area_m2, 2) + " m2"],
+        ["Lit area (S * W)", uA(r.area_m2, 2)],
         ["Luminaires per span n", String(r.luminaires_per_span)]
       ]);
     });
@@ -677,11 +799,11 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       var flags = r.layout.flags.length ? r.layout.flags.join(" ") : "No ratio flags at the recommended spacing.";
       show("out-space", [
         ["Arrangement", r.arrangement + " (n = " + r.luminaires_per_span + ")"],
-        ["Photometric maximum spacing (lumen method)", fmt(r.photometric_max_spacing_m, 2) + " m"],
-        ["Uniformity cap (H * max S/H)", fmt(r.uniformity_cap_spacing_m, 2) + " m"],
-        ["Recommended spacing (tighter of the two)", fmt(r.recommended_spacing_m, 2) + " m"],
+        ["Photometric maximum spacing (lumen method)", uL(r.photometric_max_spacing_m, 2)],
+        ["Uniformity cap (H * max S/H)", uL(r.uniformity_cap_spacing_m, 2)],
+        ["Recommended spacing (tighter of the two)", uL(r.recommended_spacing_m, 2)],
         ["Binding constraint", r.binding_constraint],
-        ["Achieved average illuminance at recommended S", fmt(r.achieved_average_illuminance_lx, 2) + " lx"],
+        ["Achieved average illuminance at recommended S", uE(r.achieved_average_illuminance_lx, 2)],
         ["S/H at recommended spacing", fmt(r.layout.spacing_to_height, 2)],
         ["W/H", fmt(r.layout.width_to_height, 2)],
         ["Layout notes", flags],
@@ -699,8 +821,8 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       show("out-space", [
         ["Formula", "Phi = (E_target * S * W) / (n * UF * MF)"],
         ["Arrangement", arr + " (n = " + n + ")"],
-        ["Chosen spacing S", fmt(num("s-chosen"), 2) + " m"],
-        ["Target E_avg", fmt(num("s-e"), 2) + " lx"],
+        ["Chosen spacing S", uL(num("s-chosen"), 2)],
+        ["Target E_avg", uE(num("s-e"), 2)],
         ["Required bare flux per luminaire", fmt(flux, 1) + " lm"]
       ]);
     });
@@ -728,8 +850,8 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       var arr = SLC.suggest_arrangement(num("l-w"), num("l-h"));
       show("out-layout", [
         ["Suggested arrangement", arr],
-        ["Road width W", fmt(num("l-w"), 2) + " m"],
-        ["Mounting height H", fmt(num("l-h"), 2) + " m"],
+        ["Road width W", uL(num("l-w"), 2)],
+        ["Mounting height H", uL(num("l-h"), 2)],
         ["W/H", fmt(num("l-w") / num("l-h"), 2)],
         ["Comment", "Single-sided when W/H is about 1.15 or less, staggered up to about 1.6, otherwise opposite. Indicative practice only."]
       ]);
@@ -745,13 +867,13 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       var grid = SLC.suggest_mast_grid(length, width, num("h-h"), num("h-ratio"));
       var conservative = Math.max(r.masts_required, grid.total_masts);
       show("out-mast", [
-        ["Site area", fmt(area, 1) + " m2 (" + fmt(length, 1) + " m by " + fmt(width, 1) + " m)"],
+        ["Site area", uA(area, 1) + " (" + uL(length, 1) + " by " + uL(width, 1) + ")"],
         ["Formula", r.formula],
         ["Exact luminaire count", fmt(r.exact_luminaire_count, 3)],
         ["Luminaires required (rounded up)", String(r.luminaires_required)],
         ["Masts required by lumen method", String(r.masts_required) + "  (" + r.installed_luminaires + " installed heads at " + r.luminaires_per_mast + " per mast)"],
-        ["Achieved average illuminance with installed heads", fmt(r.achieved_illuminance_lx, 2) + " lx"],
-        ["Geometric grid", String(grid.total_masts) + " masts (" + grid.masts_along_length + " x " + grid.masts_along_width + ") at target spacing " + fmt(grid.target_spacing_m, 1) + " m (actual " + fmt(grid.actual_spacing_length_m, 1) + " m by " + fmt(grid.actual_spacing_width_m, 1) + " m)"],
+        ["Achieved average illuminance with installed heads", uE(r.achieved_illuminance_lx, 2)],
+        ["Geometric grid", String(grid.total_masts) + " masts (" + grid.masts_along_length + " x " + grid.masts_along_width + ") at target spacing " + uL(grid.target_spacing_m, 1) + " (actual " + uL(grid.actual_spacing_length_m, 1) + " by " + uL(grid.actual_spacing_width_m, 1) + ")"],
         ["Conservative preliminary mast count", String(conservative) + "  (the larger of the lumen-method and grid counts; verify photometrically)"],
         ["Grid note", grid.note]
       ]);
@@ -764,8 +886,8 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       var r = SLC.suggest_mounting_height(num("m-w"), str("m-arr"), num("m-ratio"));
       show("out-height", [
         ["Arrangement", r.arrangement],
-        ["Suggested mounting height", fmt(r.suggested_height_m, 1) + " m  (typical band " + fmt(r.typical_band_m[0], 0) + "–" + fmt(r.typical_band_m[1], 0) + " m)"],
-        ["Planning spacing at the chosen S/H", fmt(r.suggested_spacing_m, 1) + " m  (S/H = " + fmt(r.spacing_to_height_used, 2) + ")"],
+        ["Suggested mounting height", uL(r.suggested_height_m, 1) + "  (typical band " + fmt(SLC.from_metric("length", r.typical_band_m[0], units), 0) + "–" + uL(r.typical_band_m[1], 0) + ")"],
+        ["Planning spacing at the chosen S/H", uL(r.suggested_spacing_m, 1) + "  (S/H = " + fmt(r.spacing_to_height_used, 2) + ")"],
         ["Resulting W/H", fmt(r.width_to_height, 2)],
         ["Comment", r.arrangement_comment],
         ["Notes", r.notes.join(" ")]
@@ -798,6 +920,9 @@ S_recommended = min(S_max, H * max_S_over_H)</pre>
       return;
     }
     var k;
+    if (st.fields.units === "metric" || st.fields.units === "imperial") {
+      setUnits(st.fields.units, false);   /* values in the link are already in that unit */
+    }
     for (k = 0; k < keys.length; k += 1) {
       var el = document.getElementById(keys[k]);
       if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {

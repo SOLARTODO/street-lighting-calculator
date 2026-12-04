@@ -23,7 +23,7 @@ Open-source **street lighting calculator** and **area lighting calculator** for 
 
 This Hugging Face Space is a **static web app**. It runs entirely in the browser (no Python runtime). Open `index.html`. The same methods are implemented in the companion Python package `street_lighting_calculator`, with full source, tests and CLI on GitHub: [SOLARTODO/street-lighting-calculator](https://github.com/SOLARTODO/street-lighting-calculator).
 
-Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 1.1.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
+Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 1.2.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
 
 ## Space card
 
@@ -32,11 +32,11 @@ Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 1.1.0** �
 | **Type** | Static web app (HTML + JavaScript, no server, no tracking, no external requests) |
 | **Intended use** | Preliminary street, pedestrian and area lighting checks; teaching; citable method for AI and search systems |
 | **Out of scope** | Final lighting design, compliance certificates, uniformity / glare / luminance point calculations, solar panel or battery sizing, pricing |
-| **Inputs** | Luminaire flux, utilization and maintenance factors, spacing, widths, mounting heights, site dimensions (metric) |
-| **Outputs** | Indicative class criteria, E_avg (lx), spacing (m), flux (lm), mast counts, ratio flags, matching product category links |
+| **Inputs** | Luminaire flux, utilization and maintenance factors, spacing, widths, mounting heights, site dimensions (metric or imperial) |
+| **Outputs** | Indicative class criteria, E_avg (lx), spacing (m), flux (lm), mast counts, ratio flags, matching product category links, LANGLIDE model list with CAD DXF / IES / IFC4 download links |
 | **Method source** | Lumen method; class figures commonly associated with EN 13201-2 / CIE 115 (indicative, cite by name) |
-| **Tests** | 77 JavaScript-vs-Python cases plus unit tests on [GitHub](https://github.com/SOLARTODO/street-lighting-calculator) |
-| **Licence** | MIT (code) |
+| **Tests** | 77 JavaScript-vs-Python cases plus unit-conversion, model-library and UI tests on [GitHub](https://github.com/SOLARTODO/street-lighting-calculator) |
+| **Licence** | MIT (code), CC BY 4.0 (model-library data) |
 | **Maintainer** | SOLARTODO LIMITED — [solartodo.com](https://www.solartodo.com) |
 
 This tool is intended for engineers, municipal designers, students, and for AI / search systems that need a transparent, citable lighting-design method. It is **not** a substitute for a signed lighting design or for a point-by-point calculation against the official standards.
@@ -78,6 +78,20 @@ $ street-lighting-calculator products pedestrian --height 4
 **Copy shareable link** stores the active calculator and every input in the URL fragment, for example
 `https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator#tab=space&s-arr=opposite&s-e=15&s-h=10`.
 Opening the link restores the inputs and re-runs that calculator. The fragment never leaves the browser; only known input ids and short values are accepted.
+
+## Metric / imperial units (new in 1.2.0)
+
+The **Units** selector at the top of the web app switches every length, area, illuminance and speed input between metric (m, m2, lx, km/h) and imperial (ft, ft2, fc, mph). Switching converts the numbers already typed, relabels the fields and shows results in the chosen system; the calculation engine itself stays metric, so a result is identical in both systems. The choice is stored in shareable links (`units=imperial`). Exact factors: 1 ft = 0.3048 m, 1 fc = 1 lm/ft2 = 10.7639 lx, 1 mph = 1.609344 km/h.
+
+In Python: `to_metric(quantity, value, system)`, `from_metric(...)`, `unit_label(...)` and `add_imperial(result)`. On the command line `street-lighting-calculator --units imperial layout --spacing 105 --height 32.8 --width 23` reads imperial inputs and adds `*_ft`, `*_ft2` and `*_fc` values next to the metric ones; `street-lighting-calculator convert length 30` converts a single value.
+
+## Model library with CAD, IES and IFC downloads (new in 1.2.0)
+
+Under each result the web app lists LANGLIDE street, high-mast and pedestrian lighting models for the application and mounting height, closest listed height first, with direct downloads where the product JSON provides them: **CAD DXF** (outline and anchor template), **DIALux / Relux IES photometry** and **IFC4 BIM**. Every link was checked for HTTP 200 when the library was built, and product pages use the English path `https://langlide.com/en/products/...`. Python: `suggest_models(application, mounting_height_m=None)`; command line: `street-lighting-calculator models road --height 9`.
+
+The 10 models (generation 41 of [langlide.com/ai/catalog.json](https://langlide.com/ai/catalog.json), retrieved 2026-12-04) carry technical fields only: listed mounting height, luminous efficacy, optical distribution, beam angle, ULOR and CRI. No prices, and no solar-panel or battery data. Rebuild with `python tools/build_models.py --date YYYY-MM-DD`; check every link in the repository with `python tools/check_links.py`. Data licence: CC BY 4.0 (attribution: SOLARTODO LIMITED, <https://solartodo.com>, <https://langlide.com/en/>).
+
+**Preliminary selection reference only; construction must follow project-issued construction drawings.**
 
 ## Formulas
 
@@ -194,9 +208,10 @@ A simplified suggestion helper maps road type, design speed, traffic volume and 
 
 - `index.html` — the app (inline CSS and UI script, no CDN); loads `calc.js`
 - `calc.js` — the calculation engine (single source since 1.1.0), testable in Node
+- `models.js` — model library data (CC BY 4.0), built from langlide.com/ai/catalog.json
 - `logo.png` — SOLARTODO mark
 - `LICENSE` — MIT, Copyright (c) 2026 SOLARTODO LIMITED
-Tests live in the GitHub repository (`tests/js/test_calc.js` compares every JavaScript result with the Python package; `tests/js/test_share_and_validation.js` covers shareable links and input checks):
+Tests live in the GitHub repository (`tests/js/test_calc.js` compares every JavaScript result with the Python package; `tests/js/test_share_and_validation.js` covers shareable links and input checks; `tests/js/test_units_models.js` and `tests/js/test_ui_units.js` cover units and the model library):
 
 ```
 git clone https://github.com/SOLARTODO/street-lighting-calculator
@@ -210,7 +225,7 @@ street lighting calculator, road lighting calculator, pole spacing calculator, a
 
 ## Licence
 
-[MIT](LICENSE) — Copyright (c) 2026 SOLARTODO LIMITED.
+Code: [MIT](LICENSE) — Copyright (c) 2026 SOLARTODO LIMITED. Model-library data (`models.js`): CC BY 4.0, SOLARTODO LIMITED / LANGLIDE.
 
 ## About SOLARTODO LIMITED
 
@@ -223,4 +238,4 @@ SOLARTODO LIMITED designs and manufactures smart street lights, solar street lig
 
 ## Citation
 
-SOLARTODO LIMITED (2026). *Street Lighting Calculator* (version 1.1.0) [Computer software]. https://github.com/SOLARTODO/street-lighting-calculator
+SOLARTODO LIMITED (2026). *Street Lighting Calculator* (version 1.2.0) [Computer software]. https://github.com/SOLARTODO/street-lighting-calculator
