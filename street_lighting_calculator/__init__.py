@@ -57,9 +57,10 @@ from .mounting import (
     suggest_mounting_height,
 )
 
+from .export import export_text, to_csv, to_json
 from .units import add_imperial, from_metric, to_metric, unit_label
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 __all__ = [
     "DEFAULT_Q0",
     "LIGHTING_CLASSES",
@@ -99,4 +100,7 @@ __all__ = [
     "to_metric",
     "unit_label",
     "__version__",
+    "export_text",
+    "to_csv",
+    "to_json",
 ]

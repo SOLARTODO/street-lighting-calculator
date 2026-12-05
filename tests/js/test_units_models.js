@@ -45,8 +45,8 @@ test("filters, sorting and height rules match Python", function () {
   var codes = function (r) { return r.models.map(function (m) { return m.code; }); };
   assert.strictEqual(slc.suggest_models("road", 9).models[0].code, "LLD-SL21");
   assert.deepStrictEqual(codes(slc.suggest_models("P", 3)), ["LLD-GL23", "LLD-CY04"]);
-  assert.deepStrictEqual(codes(slc.suggest_models("road", 18)).sort(), ["LLD-HM22", "LLD-HM25"]);
-  assert.deepStrictEqual(codes(slc.suggest_models("area")).sort(), ["LLD-HM22", "LLD-HM25"]);
+  assert.deepStrictEqual(codes(slc.suggest_models("road", 18)).sort(), ["LLD-HM22", "LLD-HM24", "LLD-HM25"]);
+  assert.deepStrictEqual(codes(slc.suggest_models("area")).sort(), ["LLD-HM22", "LLD-HM24", "LLD-HM25"]);
   assert.strictEqual(slc.list_models("conflict_area").length, slc.list_models("road").length);
   assert.strictEqual(slc.suggest_models("road", 9).note, slc.PRELIMINARY_LABEL);
 });

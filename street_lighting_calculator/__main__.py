@@ -20,6 +20,7 @@ from . import (
     suggest_models,
     suggest_product_categories,
 )
+from .export import FORMATS, export_text
 from .models import PRELIMINARY_LABEL
 from .units import QUANTITIES, UNIT_SYSTEMS, add_imperial, from_metric, to_metric
 
@@ -48,6 +49,15 @@ def _build_parser() -> argparse.ArgumentParser:
         "--units", choices=UNIT_SYSTEMS, default="metric",
         help="Unit system for inputs: metric (m, m2, lx, km/h) or imperial (ft, ft2, fc, mph). "
              "With imperial, results also carry *_ft, *_ft2 and *_fc values next to the metric ones.",
+    )
+    parser.add_argument(
+        "--format", choices=FORMATS, default=None,
+        help="Export format: json or csv (field,value rows). Default: plain JSON as before. "
+             "Exports wrap the result with tool, version, publisher, units, sources and the preliminary note.",
+    )
+    parser.add_argument(
+        "--output", "-o", default=None,
+        help="Write the export to this file instead of standard output (implies --format json when unset).",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -143,9 +153,19 @@ def _inputs_to_metric(args: argparse.Namespace) -> None:
             setattr(args, name, to_metric(quantity, value, args.units))
 
 
-def _emit(obj: object, units: str = "metric") -> None:
+def _emit(obj: object, units: str = "metric", fmt: str | None = None,
+          output: str | None = None, command: str | None = None) -> None:
     if units == "imperial":
         obj = add_imperial(obj)
+    if fmt or output:
+        text = export_text(obj, fmt or "json", command, units)
+        if output:
+            with open(output, "w", encoding="utf-8", newline="") as fh:
+                fh.write(text)
+            print(f"wrote {output}", file=sys.stderr)
+        else:
+            sys.stdout.write(text)
+        return
     if isinstance(obj, dict):
         obj = {**obj, "preliminary_note": PRELIMINARY_LABEL}
     else:
@@ -158,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         _inputs_to_metric(args)
         def _print(obj: object) -> None:
-            _emit(obj, args.units)
+            _emit(obj, args.units, args.format, args.output, args.cmd)
 
         if args.cmd == "class":
             _print(get_lighting_class(args.class_id, q0=args.q0).as_dict())
@@ -235,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
             })
         else:
             return 2
-    except ValueError as exc:
+    except (ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0

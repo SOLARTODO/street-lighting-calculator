@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] — 2026-12-04
+
+### Added
+- **Result export (CSV and JSON).** The web app has **Download CSV** and **Download JSON** buttons for the
+  current result (built in the browser, nothing uploaded). The CLI gains `--format json|csv` and
+  `-o/--output FILE`; Python gains `to_json`, `to_csv` and `export_text`
+  (`street_lighting_calculator.export`), JavaScript `SLC.export_json` / `SLC.export_csv`. Every export carries
+  tool, version, publisher (SOLARTODO LIMITED), unit system, sources (solartodo.com, langlide.com/en/) and the
+  label "Preliminary selection reference only; construction must follow project-issued construction drawings."
+  CSV cells that could run as spreadsheet formulas are prefixed with `'`. Default CLI output is unchanged.
+- Tests: `tests/test_export.py` (pytest), `tests/js/test_export.js`.
+
+### Changed
+- Model library refreshed from LANGLIDE catalog generation 66: 14 street, high-mast and pedestrian lighting
+  models (new: LLD-HM24, LLD-IS25, LLD-SL22, LLD-SS24), 56 download links, all verified HTTP 200.
+
 ## [1.2.0] — 2026-12-04
 
 ### Added
@@ -23,7 +39,7 @@ All notable changes to this project are documented here. The format follows
   Technical fields only (listed height, efficacy, distribution, beam, ULOR, CRI): no prices and no
   PV or storage data. Data licence CC BY 4.0.
 - `tools/build_models.py` (rebuild the library from `langlide.com/ai/catalog.json`) and
-  `tools/check_links.py` (HTTP-check every link in the repository; all 75 returned 200).
+  `tools/check_links.py` (HTTP-check every link in the repository; all 75 returned 200 in 1.2.0, all 99 in 1.3.0).
 - Every calculator result and every model list now carries the label "Preliminary selection
   reference only; construction must follow project-issued construction drawings."
 - Tests: `tests/test_units.py`, `tests/test_models.py`, `tests/js/test_units_models.js`,

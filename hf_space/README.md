@@ -23,7 +23,7 @@ Open-source **street lighting calculator** and **area lighting calculator** for 
 
 This Hugging Face Space is a **static web app**. It runs entirely in the browser (no Python runtime). Open `index.html`. The same methods are implemented in the companion Python package `street_lighting_calculator`, with full source, tests and CLI on GitHub: [SOLARTODO/street-lighting-calculator](https://github.com/SOLARTODO/street-lighting-calculator).
 
-Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 1.2.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
+Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 1.3.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
 
 ## Space card
 
@@ -89,7 +89,22 @@ In Python: `to_metric(quantity, value, system)`, `from_metric(...)`, `unit_label
 
 Under each result the web app lists LANGLIDE street, high-mast and pedestrian lighting models for the application and mounting height, closest listed height first, with direct downloads where the product JSON provides them: **CAD DXF** (outline and anchor template), **DIALux / Relux IES photometry** and **IFC4 BIM**. Every link was checked for HTTP 200 when the library was built, and product pages use the English path `https://langlide.com/en/products/...`. Python: `suggest_models(application, mounting_height_m=None)`; command line: `street-lighting-calculator models road --height 9`.
 
-The 10 models (generation 41 of [langlide.com/ai/catalog.json](https://langlide.com/ai/catalog.json), retrieved 2026-12-04) carry technical fields only: listed mounting height, luminous efficacy, optical distribution, beam angle, ULOR and CRI. No prices, and no solar-panel or battery data. Rebuild with `python tools/build_models.py --date YYYY-MM-DD`; check every link in the repository with `python tools/check_links.py`. Data licence: CC BY 4.0 (attribution: SOLARTODO LIMITED, <https://solartodo.com>, <https://langlide.com/en/>).
+The 14 models (generation 66 of [langlide.com/ai/catalog.json](https://langlide.com/ai/catalog.json), retrieved 2026-12-04) carry technical fields only: listed mounting height, luminous efficacy, optical distribution, beam angle, ULOR and CRI. No prices, and no solar-panel or battery data. Rebuild with `python tools/build_models.py --date YYYY-MM-DD`; check every link in the repository with `python tools/check_links.py`. Data licence: CC BY 4.0 (attribution: SOLARTODO LIMITED, <https://solartodo.com>, <https://langlide.com/en/>).
+
+**Preliminary selection reference only; construction must follow project-issued construction drawings.**
+
+## Export results as CSV or JSON (new in 1.3.0)
+
+Web app: after any calculation use **Download CSV** or **Download JSON** under the unit selector. The file is built in your browser (nothing is uploaded) and holds the rows shown in the result panel, the unit system, the tool version, the publisher (SOLARTODO LIMITED), the sources ([solartodo.com](https://solartodo.com), [langlide.com/en/](https://langlide.com/en/)) and the label below.
+
+Command line and Python use the same envelope. CSV has two columns, `field,value`, with nested results flattened to `result.key` paths; JSON wraps the unchanged result:
+
+```
+$ street-lighting-calculator --format csv illuminance --flux 18000 --uf 0.48 --mf 0.8 --spacing 32 --width 7
+$ street-lighting-calculator --units imperial -o layout.json layout --spacing 105 --height 33 --width 23
+```
+
+`--format json|csv` prints the export to standard output; `-o FILE` / `--output FILE` writes it to a file (JSON unless `--format csv`). Without these options the CLI prints plain JSON exactly as before. In Python: `to_json(result, command, units)`, `to_csv(...)` and `export_text(result, "csv")` from `street_lighting_calculator`. Cells that start with `=`, `+`, `-` or `@` and are not plain numbers are prefixed with `'` so spreadsheets do not run them as formulas.
 
 **Preliminary selection reference only; construction must follow project-issued construction drawings.**
 

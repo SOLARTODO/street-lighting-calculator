@@ -970,6 +970,59 @@
    */
   var SHARE_KEY_RE = /^[a-z][a-z0-9-]{0,31}$/;
 
+  /* Result export (v1.3.0): JSON envelope and CSV (field,value) of the rows shown in the result panel. */
+  var EXPORT_SOURCES = ["https://solartodo.com", "https://langlide.com/en/"];
+  var PLAIN_NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+  function exportEnvelope(rows, meta) {
+    meta = meta || {};
+    var units = meta.units === "imperial" ? "imperial" : "metric";
+    var result = [];
+    var i;
+    for (i = 0; i < rows.length; i += 1) {
+      result.push({ field: String(rows[i][0]), value: rows[i][1] === null || rows[i][1] === undefined ? "" : String(rows[i][1]) });
+    }
+    return {
+      tool: "street-lighting-calculator",
+      version: VERSION,
+      publisher: "SOLARTODO LIMITED",
+      sources: EXPORT_SOURCES.slice(),
+      command: meta.command || null,
+      units: units,
+      result: result,
+      preliminary_note: PRELIMINARY_LABEL
+    };
+  }
+  function exportJson(rows, meta) {
+    return JSON.stringify(exportEnvelope(rows, meta), null, 2) + "\n";
+  }
+  function csvCell(value) {
+    var t = value === null || value === undefined ? "" : String(value);
+    if (t.length && "=+-@\t\r".indexOf(t.charAt(0)) !== -1 && !PLAIN_NUMBER.test(t)) {
+      t = "'" + t;   /* neutralise spreadsheet formulas */
+    }
+    if (/[",\r\n]/.test(t)) {
+      t = '"' + t.replace(/"/g, '""') + '"';
+    }
+    return t;
+  }
+  function exportCsv(rows, meta) {
+    var env = exportEnvelope(rows, meta);
+    var lines = [["field", "value"]];
+    var keys = ["tool", "version", "publisher", "command", "units"];
+    var i;
+    for (i = 0; i < keys.length; i += 1) {
+      lines.push([keys[i], env[keys[i]]]);
+    }
+    for (i = 0; i < env.sources.length; i += 1) {
+      lines.push(["sources[" + i + "]", env.sources[i]]);
+    }
+    for (i = 0; i < env.result.length; i += 1) {
+      lines.push(["result." + env.result[i].field, env.result[i].value]);
+    }
+    lines.push(["preliminary_note", env.preliminary_note]);
+    return lines.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n";
+  }
+
   function encodeShareState(state) {
     var parts = [];
     if (state && state.tab) {
@@ -1151,7 +1204,7 @@
     };
   }
 
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
 
   return {
     VERSION: VERSION,
@@ -1188,6 +1241,8 @@
     list_models: listModels,
     suggest_models: suggestModels,
     encode_share_state: encodeShareState,
-    decode_share_state: decodeShareState
+    decode_share_state: decodeShareState,
+    export_json: exportJson,
+    export_csv: exportCsv
   };
 });

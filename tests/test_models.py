@@ -52,7 +52,7 @@ def test_python_and_browser_data_are_identical():
 
 def test_application_filters():
     assert {m["application"] for m in list_models("pedestrian")} == {"pedestrian"}
-    assert {m["code"] for m in list_models("area")} == {"LLD-HM22", "LLD-HM25"}
+    assert {m["code"] for m in list_models("area")} == {"LLD-HM22", "LLD-HM24", "LLD-HM25"}
     assert {m["code"] for m in list_models("conflict_area")} == {m["code"] for m in list_models("road")}
     assert len(list_models()) == len(load_model_library()["models"])
 
@@ -61,7 +61,7 @@ def test_height_sorting_and_rules():
     r = suggest_models("road", 9)
     assert r["models"][0]["code"] == "LLD-SL21"
     assert [m["code"] for m in suggest_models("P", 3)["models"]] == ["LLD-GL23", "LLD-CY04"]
-    assert {m["code"] for m in suggest_models("road", 18)["models"]} == {"LLD-HM22", "LLD-HM25"}
+    assert {m["code"] for m in suggest_models("road", 18)["models"]} == {"LLD-HM22", "LLD-HM24", "LLD-HM25"}
     assert {m["application"] for m in suggest_models("pedestrian", 8)["models"]} == {"road"}
     assert r["note"] == PRELIMINARY_LABEL
 
@@ -78,7 +78,7 @@ def test_bad_input():
 def test_cli_models(capsys):
     assert main(["models", "area"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert [m["code"] for m in out["models"]] == ["LLD-HM22", "LLD-HM25"]
+    assert [m["code"] for m in out["models"]] == ["LLD-HM22", "LLD-HM24", "LLD-HM25"]
     assert main(["--units", "imperial", "models", "road", "--height", "30"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["mounting_height_m"] == pytest.approx(9.144)

@@ -2,7 +2,7 @@
 (function (root) {
   var data = {
   "source": "https://langlide.com/ai/catalog.json",
-  "source_generation": "41",
+  "source_generation": "66",
   "retrieved": "2026-12-04",
   "publisher": "SOLARTODO LIMITED",
   "license": "CC BY 4.0",
@@ -69,6 +69,26 @@
       }
     },
     {
+      "code": "LLD-HM24",
+      "name": "35 m 1600 W Lowering-Ring Interchange Lighting Mast",
+      "category": "high-mast",
+      "application": "area",
+      "power_mode": "mains",
+      "mounting_height_m": 35,
+      "luminous_efficacy_lm_per_w": 190,
+      "distribution": "Type III-M",
+      "beam_deg": 100,
+      "ulor_pct": 0,
+      "cri": 70,
+      "page_url": "https://langlide.com/en/products/high-mast/interchange-35m-1600w",
+      "downloads": {
+        "cad_outline_dxf": "https://langlide.com/files/LLD-HM24/outline.dxf",
+        "cad_anchor_dxf": "https://langlide.com/files/LLD-HM24/anchor-template.dxf",
+        "ies": "https://langlide.com/files/LLD-HM24/optics.ies",
+        "ifc": "https://langlide.com/files/LLD-HM24/model-bim.ifc"
+      }
+    },
+    {
       "code": "LLD-HM25",
       "name": "High mast lighting",
       "category": "high-mast",
@@ -129,6 +149,26 @@
       }
     },
     {
+      "code": "LLD-IS25",
+      "name": "6 m YZCT Die-Cast Integrated Solar Street Light, 45 W",
+      "category": "integrated-solar",
+      "application": "road",
+      "power_mode": "solar",
+      "mounting_height_m": 6,
+      "luminous_efficacy_lm_per_w": 185,
+      "distribution": "Type II-M",
+      "beam_deg": 145,
+      "ulor_pct": 0,
+      "cri": 80,
+      "page_url": "https://langlide.com/en/products/integrated-solar/is25-yzct-6m-type-ii-m",
+      "downloads": {
+        "cad_outline_dxf": "https://langlide.com/files/LLD-IS25/outline.dxf",
+        "cad_anchor_dxf": "https://langlide.com/files/LLD-IS25/anchor-template.dxf",
+        "ies": "https://langlide.com/files/LLD-IS25/optics.ies",
+        "ifc": "https://langlide.com/files/LLD-IS25/model-bim.ifc"
+      }
+    },
+    {
       "code": "LLD-SL08",
       "name": "Smart street light",
       "category": "smart-light",
@@ -150,7 +190,7 @@
     },
     {
       "code": "LLD-SL21",
-      "name": "SL21 Twin-Arm Smart Light for Campus Medians",
+      "name": "Twin-Arm Smart Light for Campus Medians",
       "category": "smart-light",
       "application": "road",
       "power_mode": "mains",
@@ -166,6 +206,26 @@
         "cad_anchor_dxf": "https://langlide.com/files/LLD-SL21/anchor-template.dxf",
         "ies": "https://langlide.com/files/LLD-SL21/optics.ies",
         "ifc": "https://langlide.com/files/LLD-SL21/model-bim.ifc"
+      }
+    },
+    {
+      "code": "LLD-SL22",
+      "name": "SP02 Chamfered Blade Twin-Arm Campus Smart Pole, 9 m, 100 W per Side",
+      "category": "smart-light",
+      "application": "road",
+      "power_mode": "mains",
+      "mounting_height_m": 9,
+      "luminous_efficacy_lm_per_w": 192,
+      "distribution": "Type II-L",
+      "beam_deg": 145,
+      "ulor_pct": 0,
+      "cri": 80,
+      "page_url": "https://langlide.com/en/products/smart-light/sl22-chamfer-blade-campus",
+      "downloads": {
+        "cad_outline_dxf": "https://langlide.com/files/LLD-SL22/outline.dxf",
+        "cad_anchor_dxf": "https://langlide.com/files/LLD-SL22/anchor-template.dxf",
+        "ies": "https://langlide.com/files/LLD-SL22/optics.ies",
+        "ifc": "https://langlide.com/files/LLD-SL22/model-bim.ifc"
       }
     },
     {
@@ -190,7 +250,7 @@
     },
     {
       "code": "LLD-SS23",
-      "name": "SS23 Cold-Climate 10 m Split Solar Street Light for Two-Way Arterials",
+      "name": "Cold-Climate 10 m Split Solar Street Light for Two-Way Arterials",
       "category": "split-solar",
       "application": "road",
       "power_mode": "solar",
@@ -206,6 +266,26 @@
         "cad_anchor_dxf": "https://langlide.com/files/LLD-SS23/anchor-template.dxf",
         "ies": "https://langlide.com/files/LLD-SS23/optics.ies",
         "ifc": "https://langlide.com/files/LLD-SS23/model-bim.ifc"
+      }
+    },
+    {
+      "code": "LLD-SS24",
+      "name": "7 m Split Solar Street Light with AI-Based Adaptive Control for Township Main Roads During Prolonged Rain",
+      "category": "split-solar",
+      "application": "road",
+      "power_mode": "solar",
+      "mounting_height_m": 7,
+      "luminous_efficacy_lm_per_w": 190,
+      "distribution": "Type II-M",
+      "beam_deg": 135,
+      "ulor_pct": 0,
+      "cri": 70,
+      "page_url": "https://langlide.com/en/products/split-solar/ss24-township-road",
+      "downloads": {
+        "cad_outline_dxf": "https://langlide.com/files/LLD-SS24/outline.dxf",
+        "cad_anchor_dxf": "https://langlide.com/files/LLD-SS24/anchor-template.dxf",
+        "ies": "https://langlide.com/files/LLD-SS24/optics.ies",
+        "ifc": "https://langlide.com/files/LLD-SS24/model-bim.ifc"
       }
     }
   ]
