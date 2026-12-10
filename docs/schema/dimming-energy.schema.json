@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SOLARTODO/street-lighting-calculator/blob/main/docs/schema/dimming-energy.schema.json",
+  "title": "dimming_energy result",
+  "description": "Output of street_lighting_calculator.dimming_energy (Python), SLC.dimming_energy (JavaScript) and the `dimming` CLI command, version 2.1.1. Annual luminaire energy under a dimming schedule versus no dimming. Luminaire energy only: no PV generation, battery or autonomy sizing, no prices. Preliminary selection reference only; construction must follow project-issued construction drawings.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": [
+        "dimming_energy"
+      ]
+    },
+    "luminaire_power_w": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Full-output system power per luminaire (W, including the driver)."
+    },
+    "poles": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "luminaires_per_pole": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "luminaire_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "connected_load_kw": {
+      "type": "number",
+      "minimum": 0
+    },
+    "night_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 24
+    },
+    "nights_per_year": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 366
+    },
+    "annual_operating_hours": {
+      "type": "number",
+      "minimum": 0
+    },
+    "preset": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "preset",
+        "label",
+        "night_hours",
+        "hours_before_midnight",
+        "blocks",
+        "motion_boost_pct",
+        "motion_occupancy_pct",
+        "note"
+      ],
+      "properties": {
+        "preset": {
+          "type": "string",
+          "enum": [
+            "full_night",
+            "midnight_50",
+            "midnight_30",
+            "motion_sensing"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "night_hours": {
+          "type": "number"
+        },
+        "hours_before_midnight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "hours",
+              "level_pct"
+            ],
+            "properties": {
+              "hours": {
+                "type": "number"
+              },
+              "level_pct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        },
+        "motion_boost_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "motion_occupancy_pct": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hours",
+          "level_pct",
+          "effective_level_pct",
+          "energy_per_luminaire_wh_per_night"
+        ],
+        "properties": {
+          "hours": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "level_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "effective_level_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "energy_per_luminaire_wh_per_night": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "motion_sensing": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "boost_pct",
+        "occupancy_pct"
+      ],
+      "properties": {
+        "boost_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "occupancy_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "standby_power_w": {
+      "type": "number",
+      "minimum": 0
+    },
+    "equivalent_full_output_hours_per_night": {
+      "type": "number",
+      "minimum": 0
+    },
+    "average_output_level_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "annual_energy_per_luminaire_kwh": {
+      "type": "number",
+      "minimum": 0
+    },
+    "annual_energy_with_dimming_kwh": {
+      "type": "number",
+      "minimum": 0
+    },
+    "annual_energy_without_dimming_kwh": {
+      "type": "number",
+      "minimum": 0
+    },
+    "annual_standby_energy_kwh": {
+      "type": "number",
+      "minimum": 0
+    },
+    "annual_saving_kwh": {
+      "type": "number",
+      "minimum": 0
+    },
+    "saving_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "emissions": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Only present when the user enters an emission factor; the tool has no built-in factor.",
+      "required": [
+        "emission_factor_kg_per_kwh",
+        "factor_source",
+        "annual_kg_with_dimming",
+        "annual_kg_without_dimming",
+        "annual_kg_avoided"
+      ],
+      "properties": {
+        "emission_factor_kg_per_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "factor_source": {
+          "type": "string",
+          "enum": [
+            "entered by the user"
+          ]
+        },
+        "annual_kg_with_dimming": {
+          "type": "number",
+          "minimum": 0
+        },
+        "annual_kg_without_dimming": {
+          "type": "number",
+          "minimum": 0
+        },
+        "annual_kg_avoided": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "matching_product_categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category_id",
+          "label",
+          "url",
+          "reason"
+        ],
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "enum": [
+              "smart-streetlight",
+              "led-street-light-head"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://(mall\\.)?solartodo\\.com/"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "engineering_guides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "guide_id",
+          "label",
+          "url"
+        ],
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://(mall\\.)?solartodo\\.com/"
+          }
+        }
+      }
+    },
+    "formulas": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "preliminary_note": {
+      "type": "string",
+      "const": "Preliminary selection reference only; construction must follow project-issued construction drawings."
+    }
+  },
+  "required": [
+    "mode",
+    "luminaire_power_w",
+    "poles",
+    "luminaires_per_pole",
+    "luminaire_count",
+    "connected_load_kw",
+    "night_hours",
+    "nights_per_year",
+    "annual_operating_hours",
+    "preset",
+    "blocks",
+    "motion_sensing",
+    "standby_power_w",
+    "equivalent_full_output_hours_per_night",
+    "average_output_level_pct",
+    "annual_energy_per_luminaire_kwh",
+    "annual_energy_with_dimming_kwh",
+    "annual_energy_without_dimming_kwh",
+    "annual_standby_energy_kwh",
+    "annual_saving_kwh",
+    "saving_pct",
+    "emissions",
+    "matching_product_categories",
+    "engineering_guides",
+    "formulas",
+    "notes",
+    "preliminary_note"
+  ]
+}

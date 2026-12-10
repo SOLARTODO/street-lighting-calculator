@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Street Lighting Calculator — lux, pole spacing, EN 13201 | SOLARTODO</title>
+  <meta name="description" content="Open-source street and area lighting calculator: EN 13201 / CIE 115 lighting class, average illuminance (lux) by the lumen method, pole spacing, high-mast layout, mounting height, dimming-profile luminaire energy and matching product categories. Shareable links. By SOLARTODO LIMITED.">
+  <meta name="keywords" content="street lighting calculator, pole spacing, lux, illuminance, EN 13201, CIE 115, high-mast lighting, lighting class, lumen method">
+  <meta name="author" content="SOLARTODO LIMITED">
+  <link rel="icon" href="logo.png">
+  <link rel="canonical" href="https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SOLARTODO">
+  <meta property="og:title" content="Street Lighting Calculator — lux, pole spacing, EN 13201">
+  <meta property="og:description" content="Open-source street and area lighting calculator: lighting class, average illuminance (lux), pole spacing, high-mast layout and mounting height. By SOLARTODO LIMITED.">
+  <meta property="og:url" content="https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator">
+  <meta property="og:image" content="https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator/resolve/main/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Street Lighting Calculator — lux, pole spacing, EN 13201">
+  <meta name="twitter:description" content="Open-source street lighting calculator for illuminance, pole spacing and high-mast layout. By SOLARTODO LIMITED.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Street Lighting Calculator",
+    "alternateName": "SOLARTODO street and area lighting calculator",
+    "description": "Open-source street and area lighting calculator for lighting class selection, average illuminance (lux), pole spacing, layout checks, high-mast area lighting and matching product categories.",
+    "applicationCategory": "EngineeringApplication",
+    "applicationSubCategory": "Outdoor lighting design",
+    "operatingSystem": "Web browser",
+    "softwareVersion": "2.1.1",
+    "dateModified": "2026-12-09",
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/licenses/MIT",
+    "copyrightHolder": {"@type": "Organization", "name": "SOLARTODO LIMITED"},
+    "url": "https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator",
+    "sameAs": ["https://github.com/SOLARTODO/street-lighting-calculator"],
+    "codeRepository": "https://github.com/SOLARTODO/street-lighting-calculator",
+    "programmingLanguage": ["JavaScript", "Python"],
+    "keywords": "street lighting calculator, pole spacing, lux, lumen method, EN 13201, CIE 115, high-mast lighting, courtyard lighting, street light dimming, dimming schedule energy",
+    "featureList": [
+      "Indicative EN 13201 / CIE 115 lighting class lookup (M, C, P)",
+      "Simplified lighting class suggestion",
+      "Average illuminance by the lumen method",
+      "Maximum pole spacing capped by spacing-to-height ratio",
+      "Required luminaire flux",
+      "Single-sided, staggered and opposite layout checks",
+      "High-mast luminaire and mast count",
+      "Mounting height versus road width",
+      "Matching SOLARTODO product category pages",
+      "Shareable link with all inputs",
+      "Metric and imperial unit switch (m / ft, lx / fc, km/h / mph)",
+      "SOLARTODO engineering guide links and example product pages by application and mounting height",
+      "Download the current result as CSV or JSON (web app, Python API and command line)",
+      "Courtyard and pathway spacing mode for low-height P-class luminaires, with pole count for a path length",
+      "Dimming-profile energy estimate for the luminaires only: annual kWh and saving versus no dimming (presets, custom blocks, motion sensing)"
+    ],
+    "author": {
+      "@type": "Organization",
+      "name": "SOLARTODO LIMITED",
+      "url": "https://www.solartodo.com",
+      "logo": "https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator/resolve/main/logo.png"
+    },
+    "publisher": {"@type": "Organization", "name": "SOLARTODO LIMITED", "@id": "https://solartodo.com/#organization", "url": "https://solartodo.com"},
+    "citation": [
+      {"@type": "WebSite", "name": "SOLARTODO", "url": "https://solartodo.com"},
+      {"@type": "TechArticle", "name": "SOLARTODO smart street light engineering guide", "url": "https://solartodo.com/guides/smart-streetlight-engineering-guide"}
+    ],
+    "about": [
+      {"@type": "Thing", "name": "Street lighting", "url": "https://solartodo.com/products/smart-streetlight"},
+      {"@type": "Thing", "name": "Smart street lighting engineering guide", "url": "https://solartodo.com/guides/smart-streetlight-engineering-guide"}
+    ]
+  }
+  </script>
+  <style>
+:root {
+  --navy: #13293d;
+  --navy-2: #1c3a54;
+  --gold: #d4a017;
+  --gold-2: #b8880d;
+  --paper: #f5f3ee;
+  --card: #ffffff;
+  --ink: #1c2430;
+  --muted: #5b6775;
+  --line: #d7dbe2;
+  --ok: #1f6b4a;
+  --warn: #8a4b00;
+  --err: #8f1d1d;
+  --shadow: 0 10px 30px rgba(19, 41, 61, 0.08);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.5;
+}
+a { color: #164e78; }
+header {
+  background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+  color: #fff;
+  padding: 1.1rem 1.25rem;
+  border-bottom: 4px solid var(--gold);
+}
+.header-inner, main, footer .foot-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+header img.logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+header h1 {
+  font-size: 1.45rem;
+  margin: 0 0 0.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+header p.tag {
+  margin: 0;
+  color: #d9e3ee;
+  font-size: 0.95rem;
+}
+main { padding: 1.25rem 1rem 2.5rem; }
+.intro, .panel, .how {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1rem;
+}
+.intro p, .how p { margin: 0.4rem 0; }
+.intro p.note, .how .note, .disclaimer {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.8rem;
+}
+.tabs button {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--navy);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.tabs button[aria-selected="true"] {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0.6rem 0 1rem;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+input, select {
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.45rem 0.55rem;
+  background: #fff;
+}
+input:focus, select:focus, button:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem; }
+button.primary, button.secondary {
+  appearance: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.primary {
+  background: var(--gold);
+  color: var(--navy);
+  border: 1px solid var(--gold-2);
+}
+button.secondary {
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid var(--line);
+}
+.result {
+  background: #f8faf7;
+  border: 1px solid #d7e4d8;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  min-height: 2.5rem;
+}
+.result.error {
+  background: #fbf2f2;
+  border-color: #e4c3c3;
+  color: var(--err);
+}
+.result h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.share-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0 0 0.8rem; }
+#share-status { color: var(--muted); font-size: 0.9rem; word-break: break-all; }
+.products { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px solid rgba(127,127,127,0.25); }
+.products h3 { margin: 0 0 0.4rem; font-size: 0.98rem; }
+.products ul { margin: 0 0 0.4rem; padding-left: 1.1rem; }
+.products li { margin: 0.15rem 0; }
+.products .why { color: var(--muted); }
+.unit-switch { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.unit-switch select { padding: 0.3rem 0.4rem; }
+.prelim { color: var(--warn); font-size: 0.85rem; margin: 0.6rem 0 0; font-weight: 600; }
+.models-list li { margin: 0.35rem 0; }
+.models-list .dl a { margin-right: 0.6rem; white-space: nowrap; }
+.products .pnote { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.result dl { margin: 0; display: grid; grid-template-columns: 12.5rem 1fr; gap: 0.25rem 0.8rem; }
+.result dt { color: var(--muted); font-weight: 600; }
+.result dd { margin: 0; }
+.how h2, .intro h2, .panel h2 { font-size: 1.15rem; margin: 0 0 0.5rem; color: var(--navy); }
+.how h3 { font-size: 1rem; margin: 0.9rem 0 0.3rem; }
+.how pre, .how code, .panel code {
+  font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-size: 0.88rem;
+}
+.how pre {
+  background: #13293d;
+  color: #f3efe4;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  overflow: auto;
+}
+.how ul { margin: 0.3rem 0 0.6rem; padding-left: 1.2rem; }
+footer {
+  background: var(--navy);
+  color: #d9e3ee;
+  padding: 1.1rem 1rem;
+  font-size: 0.92rem;
+}
+footer a { color: var(--gold); }
+@media (max-width: 700px) {
+  header img.logo { width: 52px; height: 52px; }
+  header h1 { font-size: 1.2rem; }
+  .result dl { grid-template-columns: 1fr; }
+  .result dt { margin-top: 0.35rem; }
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <img class="logo" src="logo.png" width="64" height="64" alt="SOLARTODO logo">
+      <div>
+        <h1>Street Lighting Calculator</h1>
+        <p class="tag">Lighting class, illuminance (lux), pole spacing, high-mast layout and dimming energy · <span id="app-version">v2.1.1</span></p>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <p>Preliminary outdoor lighting-design helper from <strong>SOLARTODO LIMITED</strong>. Look up indicative <strong>EN 13201</strong> / <strong>CIE 115</strong> lighting classes, estimate maintained average illuminance by the lumen method, size pole spacing, check layouts, and plan high-mast area lighting.</p>
+      <p class="disclaimer">Figures labelled indicative follow values commonly associated with EN 13201-2 and CIE 115 — confirm them in the current official standards. The lumen method gives average illuminance, not uniformity, glare or luminance. Finish every project with a point-by-point calculation (EN 13201-3 / CIE 140) using manufacturer photometry.</p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Calculators">
+      <button type="button" role="tab" id="tab-class" aria-controls="panel-class" aria-selected="true">Lighting class</button>
+      <button type="button" role="tab" id="tab-illum" aria-controls="panel-illum" aria-selected="false">Average illuminance</button>
+      <button type="button" role="tab" id="tab-space" aria-controls="panel-space" aria-selected="false">Pole spacing</button>
+      <button type="button" role="tab" id="tab-layout" aria-controls="panel-layout" aria-selected="false">Layout</button>
+      <button type="button" role="tab" id="tab-mast" aria-controls="panel-mast" aria-selected="false">High-mast / area</button>
+      <button type="button" role="tab" id="tab-height" aria-controls="panel-height" aria-selected="false">Mounting height</button>
+      <button type="button" role="tab" id="tab-courtyard" aria-controls="panel-courtyard" aria-selected="false">Courtyard / pathway</button>
+      <button type="button" role="tab" id="tab-dimming" aria-controls="panel-dimming" aria-selected="false">Dimming energy</button>
+    </div>
+    <div class="share-bar" id="preset-bar">
+      <label class="unit-switch">Road-type preset
+        <select id="preset-id" aria-label="Road-type preset">
+          <option value="residential_street">Residential street</option>
+          <option value="urban_arterial">Urban arterial</option>
+          <option value="highway">Highway / expressway</option>
+          <option value="car_park">Car park</option>
+          <option value="pathway">Pathway / footway</option>
+        </select>
+      </label>
+      <button type="button" class="secondary" id="btn-preset">Apply preset</button>
+      <span id="preset-status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="share-bar">
+      <label class="unit-switch">Units
+        <select id="units" aria-label="Unit system">
+          <option value="metric" selected>Metric (m, lx)</option>
+          <option value="imperial">Imperial (ft, fc)</option>
+        </select>
+      </label>
+      <button type="button" class="secondary" id="btn-share">Copy shareable link</button>
+      <span id="share-status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="share-bar" id="export-bar">
+      <span>Export current result</span>
+      <button type="button" class="secondary" id="btn-export-csv" disabled>Download CSV</button>
+      <button type="button" class="secondary" id="btn-export-json" disabled>Download JSON</button>
+      <span id="export-status" role="status" aria-live="polite"></span>
+    </div>
+
+    <section class="panel" id="panel-class" role="tabpanel" aria-labelledby="tab-class">
+      <h2>Lighting class lookup</h2>
+      <p class="note">Indicative maintained criteria commonly associated with EN 13201-2 and CIE 115. For preliminary and educational use only.</p>
+      <div class="grid">
+        <label>Lighting class
+          <select id="class-id"></select>
+        </label>
+        <label>q0 for M-class lux estimate, cd/(m2.lx)
+          <input id="class-q0" type="number" value="0.07" step="0.01" min="0">
+        </label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-class">Look up class</button></div>
+      <div class="result" id="out-class" hidden></div>
+
+      <h2>Simplified class suggestion</h2>
+      <p class="note">A transparent rule of thumb, not the official EN 13201-1 / CIE 115 decision table.</p>
+      <div class="grid">
+        <label>Area type
+          <select id="sug-area">
+            <option value="traffic_route" selected>traffic_route</option>
+            <option value="conflict_area">conflict_area</option>
+            <option value="pedestrian_or_residential">pedestrian_or_residential</option>
+          </select>
+        </label>
+        <label>Design speed (<span class="u" data-q="speed">km/h</span>), 0 if unknown
+          <input data-q="speed" id="sug-speed" type="number" value="50" min="0" step="1">
+        </label>
+        <label>Traffic volume
+          <select id="sug-volume">
+            <option>low</option><option selected>medium</option><option>high</option>
+          </select>
+        </label>
+        <label>Layout complexity
+          <select id="sug-complexity">
+            <option>low</option><option selected>medium</option><option>high</option>
+          </select>
+        </label>
+        <label>Pedestrian activity (P classes)
+          <select id="sug-ped">
+            <option>low</option><option selected>medium</option><option>high</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-suggest">Suggest class</button></div>
+      <div class="result" id="out-suggest" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-illum" role="tabpanel" aria-labelledby="tab-illum" hidden>
+      <h2>Average illuminance (lumen method)</h2>
+      <p class="note">E_avg = (Phi × n × UF × MF) / (S × W). Enter UF from the luminaire utilization curve and MF from the maintenance plan.</p>
+      <div class="grid">
+        <label>Luminaire flux Phi (lm)<input id="e-flux" type="number" value="18000" min="0" step="1"></label>
+        <label>Utilization factor UF<input id="e-uf" type="number" value="0.48" min="0" max="1" step="0.01"></label>
+        <label>Maintenance factor MF<input id="e-mf" type="number" value="0.80" min="0" max="1" step="0.01"></label>
+        <label>Pole spacing S (<span class="u" data-q="length">m</span>)<input data-q="length" id="e-s" type="number" value="32" min="0" step="0.1"></label>
+        <label>Road / strip width W (<span class="u" data-q="length">m</span>)<input data-q="length" id="e-w" type="number" value="7" min="0" step="0.1"></label>
+        <label>Luminaires per span n<input id="e-n" type="number" value="1" min="1" step="1"></label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-illum">Calculate E_avg</button></div>
+      <div class="result" id="out-illum" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-space" role="tabpanel" aria-labelledby="tab-space" hidden>
+      <h2>Maximum pole spacing and required flux</h2>
+      <p class="note">S_max = (Phi × n × UF × MF) / (E_target × W), then capped by H × max S/H. Opposite and staggered layouts use n = 2 when S is the spacing along one row. Required flux is the bare luminaire flux needed for a chosen spacing.</p>
+      <div class="grid">
+        <label>Luminaire flux Phi (lm)<input id="s-flux" type="number" value="18000" min="0" step="1"></label>
+        <label>Utilization factor UF<input id="s-uf" type="number" value="0.48" min="0" max="1" step="0.01"></label>
+        <label>Maintenance factor MF<input id="s-mf" type="number" value="0.80" min="0" max="1" step="0.01"></label>
+        <label>Target E_avg (<span class="u" data-q="illuminance">lx</span>)<input data-q="illuminance" id="s-e" type="number" value="15" min="0" step="0.1"></label>
+        <label>Road width W (<span class="u" data-q="length">m</span>)<input data-q="length" id="s-w" type="number" value="7" min="0" step="0.1"></label>
+        <label>Mounting height H (<span class="u" data-q="length">m</span>)<input data-q="length" id="s-h" type="number" value="10" min="0" step="0.1"></label>
+        <label>Arrangement
+          <select id="s-arr">
+            <option value="single_sided">single_sided</option>
+            <option value="staggered">staggered</option>
+            <option value="opposite" selected>opposite</option>
+          </select>
+        </label>
+        <label>Maximum S/H cap<input id="s-ratio" type="number" value="4" min="0" step="0.1"></label>
+        <label>Chosen spacing S for required flux (<span class="u" data-q="length">m</span>)<input data-q="length" id="s-chosen" type="number" value="32" min="0" step="0.1"></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="btn-space">Calculate spacing</button>
+        <button type="button" class="secondary" id="btn-flux">Calculate required flux</button>
+      </div>
+      <div class="result" id="out-space" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-layout" role="tabpanel" aria-labelledby="tab-layout" hidden>
+      <h2>Layout check and arrangement suggestion</h2>
+      <p class="note">Checks S/H and W/H for single-sided, staggered or opposite layouts. A planning S/H of about 3 to 4 is common; above 4 review uniformity, and above 5 the ratio is often too wide. You can also ask for a preliminary arrangement from width and height.</p>
+      <div class="grid">
+        <label>Spacing S (<span class="u" data-q="length">m</span>)<input data-q="length" id="l-s" type="number" value="32" min="0" step="0.1"></label>
+        <label>Mounting height H (<span class="u" data-q="length">m</span>)<input data-q="length" id="l-h" type="number" value="10" min="0" step="0.1"></label>
+        <label>Road width W (<span class="u" data-q="length">m</span>)<input data-q="length" id="l-w" type="number" value="7" min="0" step="0.1"></label>
+        <label>Arrangement
+          <select id="l-arr">
+            <option value="single_sided" selected>single_sided</option>
+            <option value="staggered">staggered</option>
+            <option value="opposite">opposite</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="btn-layout">Check layout</button>
+        <button type="button" class="secondary" id="btn-arr">Suggest arrangement</button>
+        <label style="display:inline-block">Spans shown<input id="l-spans" type="number" value="4" min="1" max="20" step="1" style="width:5em"></label>
+        <button type="button" class="secondary" id="btn-plan">Draw plan view</button>
+        <button type="button" class="secondary" id="btn-plan-dl" disabled>Download SVG</button>
+      </div>
+      <div class="result" id="out-layout" hidden></div>
+      <div class="result" id="out-plan" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-mast" role="tabpanel" aria-labelledby="tab-mast" hidden>
+      <h2>High-mast and area lighting</h2>
+      <p class="note">N = (E_target × A) / (Phi × UF × MF), rounded up, plus a geometric mast grid at a chosen S/H (about 2.5–3.5 is a common high-mast planning starting point). Take the more conservative mast count.</p>
+      <div class="grid">
+        <label>Target E_avg (<span class="u" data-q="illuminance">lx</span>)<input data-q="illuminance" id="h-e" type="number" value="20" min="0" step="0.1"></label>
+        <label>Site length (<span class="u" data-q="length">m</span>)<input data-q="length" id="h-len" type="number" value="120" min="0" step="0.1"></label>
+        <label>Site width (<span class="u" data-q="length">m</span>)<input data-q="length" id="h-w" type="number" value="80" min="0" step="0.1"></label>
+        <label>Flux per luminaire Phi (lm)<input id="h-flux" type="number" value="90000" min="0" step="1"></label>
+        <label>Utilization factor UF<input id="h-uf" type="number" value="0.55" min="0" max="1" step="0.01"></label>
+        <label>Maintenance factor MF<input id="h-mf" type="number" value="0.75" min="0" max="1" step="0.01"></label>
+        <label>Luminaires per mast<input id="h-per" type="number" value="6" min="1" step="1"></label>
+        <label>Mounting height H (<span class="u" data-q="length">m</span>)<input data-q="length" id="h-h" type="number" value="25" min="0" step="0.1"></label>
+        <label>Grid S/H<input id="h-ratio" type="number" value="3" min="0" step="0.1"></label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-mast">Calculate high-mast</button></div>
+      <div class="result" id="out-mast" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-height" role="tabpanel" aria-labelledby="tab-height" hidden>
+      <h2>Mounting height versus road width</h2>
+      <p class="note">Indicative mounting height and a planning spacing from a chosen S/H. These bands are design practice, not a standard table.</p>
+      <div class="grid">
+        <label>Road or site width (<span class="u" data-q="length">m</span>)<input data-q="length" id="m-w" type="number" value="7" min="0" step="0.1"></label>
+        <label>Arrangement
+          <select id="m-arr">
+            <option value="single_sided" selected>single_sided</option>
+            <option value="staggered">staggered</option>
+            <option value="opposite">opposite</option>
+            <option value="high_mast">high_mast</option>
+          </select>
+        </label>
+        <label>Planning S/H<input id="m-ratio" type="number" value="3.5" min="0" step="0.1"></label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-height">Suggest height</button></div>
+      <div class="result" id="out-height" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-courtyard" role="tabpanel" aria-labelledby="tab-courtyard" hidden>
+      <h2>Courtyard and pathway spacing (low-height P-class luminaires)</h2>
+      <p class="note">For pedestrian paths, courtyards and garden areas lit by low-height luminaires (typically &le; 6 m). Pick a P lighting class P1&ndash;P6 (target average illuminance from the indicative P-class table) or enter your own target E_avg; if both are given, your target is used and the class values are listed beside it. S is the spacing along one row: n = 1 for a single-sided layout, n = 2 for both sides (opposite or staggered). The recommended spacing is the tighter of the lumen-method S_max and H &times; max S/H; the max S/H default 4 is <strong>planning practice, user-editable</strong>, not a standard limit. Optional path length L gives the number of poles.</p>
+      <div class="grid">
+        <label>P lighting class
+          <select id="cy-class">
+            <option value="">— user target E_avg —</option>
+            <option value="P1">P1</option>
+            <option value="P2">P2</option>
+            <option value="P3">P3</option>
+            <option value="P4" selected>P4</option>
+            <option value="P5">P5</option>
+            <option value="P6">P6</option>
+          </select>
+        </label>
+        <label>User target E_avg (optional) (<span class="u" data-q="illuminance">lx</span>)<input data-q="illuminance" id="cy-e" type="number" value="" min="0" step="0.1"></label>
+        <label>Path / courtyard lit width W (<span class="u" data-q="length">m</span>)<input data-q="length" id="cy-w" type="number" value="3" min="0" step="0.1"></label>
+        <label>Pole mounting height H (<span class="u" data-q="length">m</span>)<input data-q="length" id="cy-h" type="number" value="4" min="0" step="0.1"></label>
+        <label>Luminaire flux Phi (lm)<input id="cy-flux" type="number" value="4500" min="0" step="1"></label>
+        <label>Utilization factor UF<input id="cy-uf" type="number" value="0.40" min="0" max="1" step="0.01"></label>
+        <label>Maintenance factor MF<input id="cy-mf" type="number" value="0.80" min="0" max="1" step="0.01"></label>
+        <label>Layout along the path
+          <select id="cy-layout">
+            <option value="single_sided" selected>Single side</option>
+            <option value="opposite">Both sides, opposite (paired)</option>
+            <option value="staggered">Both sides, staggered</option>
+          </select>
+        </label>
+        <label>Path length L (optional) (<span class="u" data-q="length">m</span>)<input data-q="length" id="cy-len" type="number" value="" min="0" step="0.1"></label>
+        <label>Maximum S/H (planning practice, user-editable)<input id="cy-ratio" type="number" value="4" min="0" step="0.1"></label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-courtyard">Calculate courtyard / pathway spacing</button></div>
+      <div class="result" id="out-courtyard" hidden></div>
+    </section>
+
+    <section class="panel" id="panel-dimming" role="tabpanel" aria-labelledby="tab-dimming" hidden>
+      <h2>Dimming-profile energy estimate (luminaires only)</h2>
+      <p class="note">Annual electricity drawn by the <strong>luminaires</strong> under a night-time dimming schedule, compared with the same luminaires at full output all night. Enter the luminaire full-output system power (W, including the driver), poles and luminaires per pole, then pick a preset built from the operating hours per night or enter up to four schedule blocks (hours at % output, in time order). Power is assumed proportional to the output level. Optional motion sensing raises dimmed blocks to the boost level for the occupancy share of the time. Standby power of a control node is counted 24 h a day in both cases. An emission figure is shown only if you enter your own grid factor. <strong>No PV generation, battery or autonomy sizing and no prices.</strong></p>
+      <div class="grid">
+        <label>Luminaire full-output power P (W)<input id="dm-power" type="number" value="60" min="0" step="1"></label>
+        <label>Number of poles<input id="dm-poles" type="number" value="50" min="1" step="1"></label>
+        <label>Luminaires per pole<input id="dm-per" type="number" value="1" min="1" step="1"></label>
+        <label>Dimming schedule
+          <select id="dm-preset">
+            <option value="midnight_50" selected>Preset: 100 % until midnight, then 50 %</option>
+            <option value="midnight_30">Preset: 100 % until midnight, then 30 %</option>
+            <option value="motion_sensing">Preset: motion sensing (20 % base after midnight, boost 100 %, 20 % occupancy)</option>
+            <option value="full_night">Preset: full output all night</option>
+            <option value="custom">Custom blocks (below)</option>
+          </select>
+        </label>
+        <label>Operating hours per night H (presets)<input id="dm-night" type="number" value="12" min="0" max="24" step="0.25"></label>
+        <label>Hours from switch-on to midnight (optional, presets)<input id="dm-hb" type="number" value="" min="0" max="24" step="0.25"></label>
+        <label>Operating nights per year<input id="dm-nights" type="number" value="365" min="1" max="366" step="1"></label>
+        <label>Standby power per luminaire (W, optional)<input id="dm-standby" type="number" value="0" min="0" step="0.1"></label>
+        <label>Block 1 hours<input id="dm-b1h" type="number" value="5" min="0" step="0.25"></label>
+        <label>Block 1 output (%)<input id="dm-b1p" type="number" value="100" min="0" max="100" step="1"></label>
+        <label>Block 2 hours<input id="dm-b2h" type="number" value="2" min="0" step="0.25"></label>
+        <label>Block 2 output (%)<input id="dm-b2p" type="number" value="70" min="0" max="100" step="1"></label>
+        <label>Block 3 hours<input id="dm-b3h" type="number" value="4" min="0" step="0.25"></label>
+        <label>Block 3 output (%)<input id="dm-b3p" type="number" value="40" min="0" max="100" step="1"></label>
+        <label>Block 4 hours<input id="dm-b4h" type="number" value="1" min="0" step="0.25"></label>
+        <label>Block 4 output (%)<input id="dm-b4p" type="number" value="100" min="0" max="100" step="1"></label>
+        <label>Motion boost level (%, optional)<input id="dm-boost" type="number" value="" min="0" max="100" step="1"></label>
+        <label>Motion occupancy (% of dimmed time, optional)<input id="dm-occ" type="number" value="" min="0" max="100" step="1"></label>
+        <label>Grid emission factor (kg CO2e/kWh, optional, yours)<input id="dm-ef" type="number" value="" min="0" step="0.001"></label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-dimming">Estimate luminaire energy</button></div>
+      <div class="result" id="out-dimming" hidden></div>
+    </section>
+
+    <section class="how" id="how-it-works">
+      <h2>How it works, formulas and limitations</h2>
+      <p>This page runs entirely in your browser. The calculation engine is the same method set as the companion Python package <code>street_lighting_calculator</code>.</p>
+      <h3>Lumen method (average illuminance)</h3>
+      <pre>E_avg = (Phi * n * UF * MF) / (S * W)</pre>
+      <ul>
+        <li><strong>Phi</strong> — bare luminous flux of one luminaire, in lumens (lm)</li>
+        <li><strong>n</strong> — luminaires serving one longitudinal span of length S (n = 1 single-sided; n = 2 for opposite or staggered when S is the spacing along one row)</li>
+        <li><strong>UF</strong> — utilization factor (fraction of bare flux reaching the lit strip)</li>
+        <li><strong>MF</strong> — maintenance factor (maintained flux / initial flux)</li>
+        <li><strong>S</strong>, <strong>W</strong> — spacing and lit width, in metres</li>
+      </ul>
+      <h3>Maximum pole spacing</h3>
+      <pre>S_max = (Phi * n * UF * MF) / (E_target * W)
+S_recommended = min(S_max, H * max_S_over_H)</pre>
+      <p>A planning spacing-to-height ratio of about 3 to 4 is common with typical full cut-off street-lighting optics. Wider ratios may still meet average illuminance while failing uniformity. These S/H flags are design practice, not a single limit printed in EN 13201.</p>
+      <h3>High-mast / area lighting</h3>
+      <pre>N = (E_target * A) / (Phi * UF * MF)</pre>
+      <p>N is rounded up. Mast count is ceil(N / luminaires_per_mast). A separate geometric grid uses a chosen S/H (about 2.5 to 3.5 is a common high-mast starting point). Take the more conservative of the two counts.</p>
+      <h3>Lighting classes (indicative)</h3>
+      <p>Classes <strong>M1–M6</strong> (traffic-route luminance), <strong>C0–C5</strong> (conflict-area illuminance) and <strong>P1–P6</strong> (pedestrian illuminance) use figures commonly associated with <strong>EN 13201-2</strong> and, in spirit, with <strong>CIE 115</strong>. For M classes, a rough illuminance estimate is E_approx = L_avg / q0, with a default q0 of 0.07 cd/(m2.lx) typical of a CIE C2 / R3 asphaltic surface. Confirm every figure in the current official standard, including any national annex. Glare (threshold increment) and edge / surround criteria are not computed here.</p>
+      <h3>Courtyard and pathway spacing mode (v1.6.0)</h3>
+      <p>For low-height pedestrian luminaires the <strong>Courtyard / pathway</strong> tab uses the same lumen method:</p>
+      <pre>S_max = (Phi * n * UF * MF) / (E_target * W)
+S_rec = min(S_max, H * max_S_over_H)
+E_avg(S_rec) = (Phi * n * UF * MF) / (S_rec * W)</pre>
+      <p>E_target is the maintained average illuminance of the chosen P class (P1 15 lx, P2 10 lx, P3 7.5 lx, P4 5 lx, P5 3 lx, P6 2 lx, indicative) or a user target. The number of poles for a path length L at the recommended spacing, with poles from x = 0:</p>
+      <ul>
+        <li>Single side: <code>floor(L / S) + 1</code></li>
+        <li>Both sides, opposite (paired stations): <code>2 * (floor(L / S) + 1)</code></li>
+        <li>Both sides, staggered (row B offset by S/2): row A <code>floor(L / S) + 1</code> + row B <code>floor(L / S - 1/2) + 1</code> (0 when L &lt; S/2). Example: L = 90 m, S = 15 m gives 7 + 6 = 13 poles; L = 100 m, S = 15 m gives 7 + 7 = 14.</li>
+      </ul>
+      <p>No extra pole is added at x = L when L is not a multiple of S. P-class minimum illuminance and uniformity are not computed; confirm with a point-by-point calculation.</p>
+      <h3>Dimming-profile energy estimate (v2.1.0)</h3>
+      <p>The <strong>Dimming energy</strong> tab estimates the annual electricity of the luminaires only (N = poles × luminaires per pole, full-output system power P) under a dimming schedule of blocks h<sub>i</sub> at level d<sub>i</sub> %, assuming power proportional to the output level:</p>
+      <pre>d_eff = d + occ * (boost - d)      (motion sensing on and d &lt; boost; else d_eff = d)
+EFH   = sum(h_i * d_eff_i / 100)    (full-output hours per night)
+E_dim  = N * P * EFH * nights / 1000 + N * P_standby * 24 * nights / 1000   (kWh per year)
+E_full = N * P * H   * nights / 1000 + N * P_standby * 24 * nights / 1000
+saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
+      <p>Presets are built from the operating hours per night H and the hours from switch-on to midnight (default H/2): full night 100 %; 100 % then 50 % or 30 % after midnight; motion sensing with a 20 % base after midnight, boost to 100 % for 20 % of the time. These are example levels you can change, not a recommendation for a specific road. Real drivers draw slightly more than the proportional value at deep dimming, so use measured driver data where available, and confirm that the lighting class still holds at the lowest programmed level. No PV generation, battery or autonomy sizing, no prices or running costs; an emission figure appears only with your own grid factor.</p>
+      <h3>Matching product categories</h3>
+      <p>After a result, the page lists the public SOLARTODO category pages that fit the application and mounting height: courtyard and garden lights for low pedestrian paths (up to about 5 m), LED street light heads, poles and smart poles for roads (about 6–14 m), and high-mast poles for large areas or heights from about 15 m. This is navigation only. It does not pick a model, quote prices, or size solar panels or batteries.</p>
+      <h3>Metric and imperial units</h3>
+      <p>The <strong>Units</strong> selector converts every length (m / ft), area (m2 / ft2), illuminance (lx / fc) and speed (km/h / mph) input and shows results in the chosen system. The engine is always metric, so results are identical in both systems. 1 ft = 0.3048 m, 1 fc = 1 lm/ft2 = 10.7639 lx. Changing units hides old results so a number is never read in the wrong unit.</p>
+      <h3>Engineering guides and example products</h3>
+      <p>Under each result the page links the SOLARTODO engineering guides for the application (for example the <a href="https://solartodo.com/guides/smart-streetlight-engineering-guide">smart street light engineering guide</a>) and a few example SOLARTODO product pages, closest listed height first. Examples are not shown for large areas or heights from about 15 m (use the high-mast category). The links are navigation only: no prices and no solar-panel or battery sizing. <strong>Preliminary selection reference only; construction must follow project-issued construction drawings.</strong></p>
+      <h3>Shareable link</h3>
+      <p><strong>Download CSV / JSON</strong> saves the current result (values as shown, unit system, tool version, publisher SOLARTODO LIMITED, sources and the preliminary label) as a file built in your browser; nothing is uploaded.</p>
+      <p><strong>Copy shareable link</strong> stores the active tab and every input in the URL fragment (after <code>#</code>), so a colleague opening the link sees the same inputs and result. Nothing is sent to a server.</p>
+      <h3>Limitations</h3>
+      <ul>
+        <li>Standards are cited by name. Table values are labelled indicative and must be checked against the current editions of EN 13201-1, EN 13201-2 and CIE 115.</li>
+        <li>The lumen method returns average illuminance only. It does not compute point illuminance, luminance, uniformity or glare.</li>
+        <li>UF must come from the luminaire photometric file for the real height, width, overhang and tilt. MF must reflect dirt, lumen depreciation and the cleaning cycle (see guidance such as CIE 154).</li>
+        <li>S/H and W/H flags, mounting-height bands and high-mast grid ratios are rules of thumb, not unique standard limits.</li>
+        <li>Finish every real project with a point-by-point calculation using manufacturer photometry, following EN 13201-3 / CIE 140 (or the method required by the specification).</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <div class="foot-inner">
+      <p>Version 2.1.1 · Open-source (MIT) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a> · Source, tests and Python package: <a href="https://github.com/SOLARTODO/street-lighting-calculator">GitHub</a> · <a href="https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md">Changelog</a></p>
+      <p>Related: <a href="https://solartodo.com/products/smart-streetlight">smart street lights</a> · <a href="https://solartodo.com/products/solar-streetlight">solar street lights</a> · <a href="https://mall.solartodo.com/c/led-street-light-head">LED street light heads</a> · <a href="https://mall.solartodo.com/c/solar-courtyard-light">courtyard lights</a> · <a href="https://mall.solartodo.com/p/pole-high-mast">high-mast pole</a> · <a href="https://solartodo.com/guides/smart-streetlight-engineering-guide">smart streetlight engineering guide</a></p>
+    </div>
+  </footer>
+
+<script src="calc.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SLC = window.SLC;
+
+  var units = "metric";
+  function num(id) {
+    var el = document.getElementById(id);
+    var v = parseFloat(el.value);
+    var q = el.getAttribute("data-q");
+    if (q && isFinite(v)) {
+      return SLC.to_metric(q, v, units);   /* the engine is metric */
+    }
+    return v;
+  }
+  function uShow(quantity, metricValue, digits) {
+    return fmt(SLC.from_metric(quantity, metricValue, units), digits) + " " + SLC.unit_label(quantity, units);
+  }
+  function uL(v, d) { return uShow("length", v, d); }
+  function uE(v, d) { return uShow("illuminance", v, d); }
+  function uA(v, d) { return uShow("area", v, d); }
+  function str(id) {
+    return document.getElementById(id).value;
+  }
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function fmt(value, digits) {
+    if (value === null || value === undefined) {
+      return "—";
+    }
+    if (typeof value === "number") {
+      if (digits === undefined) {
+        digits = 3;
+      }
+      return SLC.formatFixed(value, digits);
+    }
+    if (typeof value === "boolean") {
+      return value ? "yes" : "no";
+    }
+    return String(value);
+  }
+  var lastExport = null;
+  function show(id, rows, isError) {
+    var el = document.getElementById(id);
+    el.hidden = false;
+    el.className = isError ? "result error" : "result";
+    if (isError) {
+      el.innerHTML = "<p>" + escapeHtml(rows) + "</p>";
+      return;
+    }
+    lastExport = { command: activeTabKey(), units: units, rows: rows.map(function (r) { return [r[0], r[1]]; }) };
+    document.getElementById("btn-export-csv").disabled = false;
+    document.getElementById("btn-export-json").disabled = false;
+    var html = "<dl>";
+    var i;
+    for (i = 0; i < rows.length; i += 1) {
+      html += "<dt>" + escapeHtml(rows[i][0]) + "</dt><dd>" + escapeHtml(rows[i][1]) + "</dd>";
+    }
+    html += "</dl>";
+    html += '<p class="prelim">' + escapeHtml(SLC.PRELIMINARY_LABEL) + "</p>";
+    el.innerHTML = html;
+  }
+  function guidesAndExamplesHtml(guides, examples) {
+    var html = "";
+    var k;
+    if (guides && guides.length) {
+      html += '<div class="products"><h3>SOLARTODO engineering guides</h3><ul>';
+      for (k = 0; k < guides.length; k += 1) {
+        html += '<li><a href="' + escapeHtml(guides[k].url) + '" target="_blank" rel="noopener">' + escapeHtml(guides[k].label) + '</a></li>';
+      }
+      html += '</ul></div>';
+    }
+    if (examples && examples.length) {
+      html += '<div class="products"><h3>Example SOLARTODO products</h3><ul>';
+      for (k = 0; k < examples.length; k += 1) {
+        html += '<li><a href="' + escapeHtml(examples[k].url) + '" target="_blank" rel="noopener">' + escapeHtml(examples[k].label) +
+          '</a> <span class="why">— listed height ' + escapeHtml(uL(examples[k].listed_mounting_height_m, 1)) + '</span></li>';
+      }
+      html += '</ul><p class="pnote">Examples for orientation only; no prices. ' + escapeHtml(SLC.PRELIMINARY_LABEL) + '</p></div>';
+    }
+    return html;
+  }
+  function appendProducts(outId, application, heightM) {
+    var r;
+    try {
+      r = SLC.suggest_product_categories(application, isFinite(heightM) && heightM > 0 ? heightM : null);
+    } catch (err) {
+      return;
+    }
+    var html = '<div class="products"><h3>Matching SOLARTODO product categories</h3><ul>';
+    var k;
+    for (k = 0; k < r.matches.length; k += 1) {
+      var m = r.matches[k];
+      html += '<li><a href="' + escapeHtml(m.url) + '" target="_blank" rel="noopener">' +
+        escapeHtml(m.label) + '</a> <span class="why">— ' + escapeHtml(m.reason) + '</span></li>';
+    }
+    html += '</ul><p class="pnote">' + escapeHtml(r.note) + '</p></div>';
+    html += guidesAndExamplesHtml(r.engineering_guides, r.example_products);
+    document.getElementById(outId).insertAdjacentHTML("beforeend", html);
+  }
+  function familyToApplication(family) {
+    return family === "P" ? "pedestrian" : family === "C" ? "conflict_area" : "road";
+  }
+  function catchRun(outId, fn) {
+    try {
+      fn();
+    } catch (err) {
+      show(outId, err.message || String(err), true);
+    }
+  }
+
+  var select = document.getElementById("class-id");
+  var i;
+  for (i = 0; i < SLC.CLASS_ORDER.length; i += 1) {
+    var opt = document.createElement("option");
+    opt.value = SLC.CLASS_ORDER[i];
+    opt.textContent = SLC.CLASS_ORDER[i];
+    if (SLC.CLASS_ORDER[i] === "M3") {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  }
+
+  /* Unit switch (v1.2.0): inputs convert, labels relabel, the engine stays metric. */
+  var ROUND = { length: 3, area: 2, illuminance: 4, speed: 2 };
+  function relabelUnits() {
+    var spans = document.querySelectorAll("span.u[data-q]");
+    var s;
+    for (s = 0; s < spans.length; s += 1) {
+      spans[s].textContent = SLC.unit_label(spans[s].getAttribute("data-q"), units);
+    }
+    var ins = document.querySelectorAll("input[data-q]");
+    for (s = 0; s < ins.length; s += 1) {
+      if (ins[s].getAttribute("data-q") === "illuminance") {
+        ins[s].step = units === "imperial" ? "0.01" : "0.1";
+      }
+    }
+  }
+  function setUnits(next, convertValues) {
+    if (next === units) {
+      return;
+    }
+    var ins = document.querySelectorAll("input[data-q]");
+    var s;
+    for (s = 0; convertValues && s < ins.length; s += 1) {
+      var v = parseFloat(ins[s].value);
+      if (isFinite(v)) {
+        var q = ins[s].getAttribute("data-q");
+        var el = ins[s];
+        /* keep the exact metric value while the shown number is untouched, so m -> ft -> m is lossless */
+        var metric = (el.getAttribute("data-shown") === el.value && el.getAttribute("data-metric") !== null)
+          ? parseFloat(el.getAttribute("data-metric"))
+          : SLC.to_metric(q, v, units);
+        el.value = String(Number(SLC.from_metric(q, metric, next).toFixed(ROUND[q])));
+        el.setAttribute("data-metric", String(metric));
+        el.setAttribute("data-shown", el.value);
+      }
+    }
+    units = next;
+    document.getElementById("units").value = next;
+    relabelUnits();
+    var outs = document.querySelectorAll(".result");
+    for (s = 0; s < outs.length; s += 1) {
+      outs[s].hidden = true;   /* old results were rendered in the previous unit */
+    }
+    lastExport = null;
+    document.getElementById("btn-export-csv").disabled = true;
+    document.getElementById("btn-export-json").disabled = true;
+    document.getElementById("export-status").textContent = "";
+  }
+  document.getElementById("units").addEventListener("change", function (ev) {
+    var before = units;
+    var next = ev.target.value;
+    units = before;
+    setUnits(next, true);
+  });
+
+  var tabs = document.querySelectorAll(".tabs button");
+  var panels = {
+    "tab-class": "panel-class",
+    "tab-illum": "panel-illum",
+    "tab-space": "panel-space",
+    "tab-layout": "panel-layout",
+    "tab-mast": "panel-mast",
+    "tab-height": "panel-height",
+    "tab-courtyard": "panel-courtyard",
+    "tab-dimming": "panel-dimming"
+  };
+  function activate(tabId) {
+    var t;
+    for (t = 0; t < tabs.length; t += 1) {
+      var on = tabs[t].id === tabId;
+      tabs[t].setAttribute("aria-selected", on ? "true" : "false");
+      document.getElementById(panels[tabs[t].id]).hidden = !on;
+    }
+  }
+  var t;
+  for (t = 0; t < tabs.length; t += 1) {
+    tabs[t].addEventListener("click", function (ev) {
+      activate(ev.currentTarget.id);
+    });
+  }
+
+  document.getElementById("btn-class").addEventListener("click", function () {
+    catchRun("out-class", function () {
+      var c = SLC.get_lighting_class(str("class-id"), num("class-q0"));
+      var rows = [
+        ["Class", c.class_id + " (" + c.family + " family, " + c.quantity + ")"],
+        ["Description", c.description]
+      ];
+      if (c.average_luminance_cd_m2 !== null) {
+        rows.push(["Maintained average luminance L_avg", fmt(c.average_luminance_cd_m2, 2) + " cd/m2"]);
+      }
+      if (c.average_illuminance_lx !== null) {
+        rows.push(["Maintained average illuminance E_avg", uE(c.average_illuminance_lx, 2)]);
+      }
+      if (c.overall_uniformity_uo !== null) {
+        var uoLabel = c.family === "P" ? "Implied Emin / E_avg" : "Overall uniformity Uo";
+        rows.push([uoLabel, fmt(c.overall_uniformity_uo, 3)]);
+      }
+      if (c.longitudinal_uniformity_ul !== null) {
+        rows.push(["Longitudinal uniformity Ul", fmt(c.longitudinal_uniformity_ul, 2)]);
+      }
+      if (c.minimum_illuminance_lx !== null) {
+        rows.push(["Minimum illuminance Emin", uE(c.minimum_illuminance_lx, 2)]);
+      }
+      if (c.family === "M" && c.approximate_illuminance_lx !== null) {
+        rows.push(["Approximate average illuminance", uE(c.approximate_illuminance_lx, 2) + "  (E approx. = L_avg / q0)"]);
+      }
+      rows.push(["Source", c.source_note]);
+      show("out-class", rows);
+    });
+  });
+
+  document.getElementById("btn-suggest").addEventListener("click", function () {
+    catchRun("out-suggest", function () {
+      var speed = num("sug-speed");
+      if (!isFinite(speed) || speed === 0) {
+        speed = null;
+      }
+      var r = SLC.suggest_lighting_class(
+        str("sug-area"),
+        speed,
+        str("sug-volume"),
+        str("sug-complexity"),
+        str("sug-ped"),
+        num("class-q0")
+      );
+      var c = r.criteria;
+      var target = c.average_luminance_cd_m2 !== null
+        ? fmt(c.average_luminance_cd_m2, 2) + " cd/m2"
+        : uE(c.average_illuminance_lx, 2) + "";
+      show("out-suggest", [
+        ["Suggested class", r.suggested_class],
+        ["Family", r.family],
+        ["Target quantity", c.quantity + ": " + target],
+        ["Rationale", r.rationale],
+        ["Nearby classes to review", r.alternatives.join(", ") || "none"],
+        ["Caveats", r.caveats]
+      ]);
+      appendProducts("out-suggest", familyToApplication(r.family), null);
+    });
+  });
+
+  document.getElementById("btn-illum").addEventListener("click", function () {
+    catchRun("out-illum", function () {
+      var r = SLC.average_illuminance(num("e-flux"), num("e-uf"), num("e-mf"), num("e-s"), num("e-w"), num("e-n"));
+      show("out-illum", [
+        ["Formula", r.formula],
+        ["Average illuminance E_avg", uE(r.average_illuminance_lx, 3)],
+        ["Useful flux (Phi * n * UF * MF)", fmt(r.useful_flux_lm, 1) + " lm"],
+        ["Lit area (S * W)", uA(r.area_m2, 2)],
+        ["Luminaires per span n", String(r.luminaires_per_span)]
+      ]);
+    });
+  });
+
+  document.getElementById("btn-space").addEventListener("click", function () {
+    catchRun("out-space", function () {
+      var r = SLC.spacing_capped_by_ratio(
+        num("s-flux"), num("s-uf"), num("s-mf"), num("s-e"), num("s-w"), num("s-h"), str("s-arr"), num("s-ratio")
+      );
+      var flags = r.layout.flags.length ? r.layout.flags.join(" ") : "No ratio flags at the recommended spacing.";
+      show("out-space", [
+        ["Arrangement", r.arrangement + " (n = " + r.luminaires_per_span + ")"],
+        ["Photometric maximum spacing (lumen method)", uL(r.photometric_max_spacing_m, 2)],
+        ["Uniformity cap (H * max S/H)", uL(r.uniformity_cap_spacing_m, 2)],
+        ["Recommended spacing (tighter of the two)", uL(r.recommended_spacing_m, 2)],
+        ["Binding constraint", r.binding_constraint],
+        ["Achieved average illuminance at recommended S", uE(r.achieved_average_illuminance_lx, 2)],
+        ["S/H at recommended spacing", fmt(r.layout.spacing_to_height, 2)],
+        ["W/H", fmt(r.layout.width_to_height, 2)],
+        ["Layout notes", flags],
+        ["Comment", r.note]
+      ]);
+      appendProducts("out-space", "road", num("s-h"));
+    });
+  });
+
+  document.getElementById("btn-flux").addEventListener("click", function () {
+    catchRun("out-space", function () {
+      var arr = str("s-arr");
+      var n = SLC.luminaires_per_span_for(arr);
+      var flux = SLC.required_luminous_flux(num("s-e"), num("s-uf"), num("s-mf"), num("s-chosen"), num("s-w"), n);
+      show("out-space", [
+        ["Formula", "Phi = (E_target * S * W) / (n * UF * MF)"],
+        ["Arrangement", arr + " (n = " + n + ")"],
+        ["Chosen spacing S", uL(num("s-chosen"), 2)],
+        ["Target E_avg", uE(num("s-e"), 2)],
+        ["Required bare flux per luminaire", fmt(flux, 1) + " lm"]
+      ]);
+    });
+  });
+
+  document.getElementById("btn-layout").addEventListener("click", function () {
+    catchRun("out-layout", function () {
+      var r = SLC.check_layout(num("l-s"), num("l-h"), num("l-w"), str("l-arr"));
+      var flags = r.flags.length ? r.flags.join(" ") : "No ratio flags.";
+      show("out-layout", [
+        ["Arrangement", r.arrangement],
+        ["Luminaires per span n", String(r.luminaires_per_span)],
+        ["Spacing-to-height S/H", fmt(r.spacing_to_height, 2)],
+        ["Width-to-height W/H", fmt(r.width_to_height, 2)],
+        ["Preliminary ratio check", r.ok_for_preliminary_use ? "pass" : "review needed"],
+        ["Flags", flags],
+        ["Notes", r.notes.join(" ")]
+      ]);
+      appendProducts("out-layout", "road", num("l-h"));
+    });
+  });
+
+  var lastPlanSvg = "";
+  document.getElementById("btn-plan").addEventListener("click", function () {
+    var box = document.getElementById("out-plan");
+    try {
+      var r = SLC.layout_plan_svg(num("l-s"), num("l-h"), num("l-w"), str("l-arr"), num("l-spans"));
+      lastPlanSvg = r.svg;
+      box.hidden = false;
+      box.className = "result";
+      box.innerHTML = r.svg + '<p class="prelim">' + escapeHtml(SLC.PRELIMINARY_LABEL) + "</p>";
+      document.getElementById("btn-plan-dl").disabled = false;
+    } catch (err) {
+      box.hidden = false;
+      box.className = "result error";
+      box.innerHTML = "<p>" + escapeHtml(err.message) + "</p>";
+    }
+  });
+  document.getElementById("btn-plan-dl").addEventListener("click", function () {
+    if (!lastPlanSvg) { return; }
+    var blob = new Blob([lastPlanSvg], { type: "image/svg+xml" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "pole-layout-plan.svg";
+    a.click();
+  });
+
+  document.getElementById("btn-arr").addEventListener("click", function () {
+    catchRun("out-layout", function () {
+      var arr = SLC.suggest_arrangement(num("l-w"), num("l-h"));
+      show("out-layout", [
+        ["Suggested arrangement", arr],
+        ["Road width W", uL(num("l-w"), 2)],
+        ["Mounting height H", uL(num("l-h"), 2)],
+        ["W/H", fmt(num("l-w") / num("l-h"), 2)],
+        ["Comment", "Single-sided when W/H is about 1.15 or less, staggered up to about 1.6, otherwise opposite. Indicative practice only."]
+      ]);
+    });
+  });
+
+  document.getElementById("btn-mast").addEventListener("click", function () {
+    catchRun("out-mast", function () {
+      var length = num("h-len");
+      var width = num("h-w");
+      var area = length * width;
+      var r = SLC.luminaires_for_area(num("h-e"), area, num("h-flux"), num("h-uf"), num("h-mf"), num("h-per"));
+      var grid = SLC.suggest_mast_grid(length, width, num("h-h"), num("h-ratio"));
+      var conservative = Math.max(r.masts_required, grid.total_masts);
+      show("out-mast", [
+        ["Site area", uA(area, 1) + " (" + uL(length, 1) + " by " + uL(width, 1) + ")"],
+        ["Formula", r.formula],
+        ["Exact luminaire count", fmt(r.exact_luminaire_count, 3)],
+        ["Luminaires required (rounded up)", String(r.luminaires_required)],
+        ["Masts required by lumen method", String(r.masts_required) + "  (" + r.installed_luminaires + " installed heads at " + r.luminaires_per_mast + " per mast)"],
+        ["Achieved average illuminance with installed heads", uE(r.achieved_illuminance_lx, 2)],
+        ["Geometric grid", String(grid.total_masts) + " masts (" + grid.masts_along_length + " x " + grid.masts_along_width + ") at target spacing " + uL(grid.target_spacing_m, 1) + " (actual " + uL(grid.actual_spacing_length_m, 1) + " by " + uL(grid.actual_spacing_width_m, 1) + ")"],
+        ["Conservative preliminary mast count", String(conservative) + "  (the larger of the lumen-method and grid counts; verify photometrically)"],
+        ["Grid note", grid.note]
+      ]);
+      appendProducts("out-mast", "area", num("h-h"));
+    });
+  });
+
+  document.getElementById("btn-height").addEventListener("click", function () {
+    catchRun("out-height", function () {
+      var r = SLC.suggest_mounting_height(num("m-w"), str("m-arr"), num("m-ratio"));
+      show("out-height", [
+        ["Arrangement", r.arrangement],
+        ["Suggested mounting height", uL(r.suggested_height_m, 1) + "  (typical band " + fmt(SLC.from_metric("length", r.typical_band_m[0], units), 0) + "–" + uL(r.typical_band_m[1], 0) + ")"],
+        ["Planning spacing at the chosen S/H", uL(r.suggested_spacing_m, 1) + "  (S/H = " + fmt(r.spacing_to_height_used, 2) + ")"],
+        ["Resulting W/H", fmt(r.width_to_height, 2)],
+        ["Comment", r.arrangement_comment],
+        ["Notes", r.notes.join(" ")]
+      ]);
+      appendProducts("out-height", r.arrangement === "high_mast" ? "area" : "road", r.suggested_height_m);
+    });
+  });
+  /* Courtyard / pathway spacing mode (v1.6.0) */
+  var CY_LAYOUT_LABELS = {
+    single_sided: "single side",
+    opposite: "both sides, opposite (paired)",
+    staggered: "both sides, staggered (offset S/2)"
+  };
+  function optionalNum(id) {
+    var raw = document.getElementById(id).value;
+    if (raw === null || String(raw).trim() === "") {
+      return null;
+    }
+    var v = num(id);
+    return isFinite(v) ? v : null;
+  }
+  document.getElementById("btn-courtyard").addEventListener("click", function () {
+    catchRun("out-courtyard", function () {
+      var cls = str("cy-class");
+      var r = SLC.courtyard_pathway_spacing({
+        luminous_flux_lm: num("cy-flux"),
+        utilization_factor: num("cy-uf"),
+        maintenance_factor: num("cy-mf"),
+        lit_width_m: num("cy-w"),
+        mounting_height_m: num("cy-h"),
+        p_class: cls === "" ? null : cls,
+        target_e_avg_lx: optionalNum("cy-e"),
+        layout: str("cy-layout"),
+        path_length_m: optionalNum("cy-len"),
+        max_s_over_h: num("cy-ratio")
+      });
+      var rows = [
+        ["Layout along the path", CY_LAYOUT_LABELS[r.layout] + " (n = " + r.luminaires_per_span + ")"],
+        ["Target E_avg", uE(r.target_e_avg_lx, 2) + "  (" + r.target_source + ")"]
+      ];
+      if (r.p_class) {
+        rows.push([r.p_class.class_id + " class values (indicative)", "E_avg " + uE(r.p_class.average_illuminance_lx, 2) +
+          ", Emin " + uE(r.p_class.minimum_illuminance_lx, 2) + " — " + r.p_class.description]);
+      }
+      rows.push(["Lit width W / mounting height H", uL(r.lit_width_m, 2) + " / " + uL(r.mounting_height_m, 2)]);
+      rows.push(["Photometric maximum spacing S_max (lumen method)", uL(r.photometric_max_spacing_m, 2) + "  (" + r.formulas.photometric_max_spacing + ")"]);
+      rows.push(["S/H at S_max", fmt(r.s_over_h_at_photometric_max, 2)]);
+      rows.push(["S/H planning cap (H * max S/H)", uL(r.s_over_h_cap_spacing_m, 2) + "  (max S/H = " + fmt(r.max_s_over_h, 2) + ", " + r.max_s_over_h_label + ")"]);
+      rows.push(["Recommended spacing", uL(r.recommended_spacing_m, 2) + "  (binding constraint: " + r.binding_constraint + ")"]);
+      rows.push(["S/H at recommended spacing", fmt(r.s_over_h_at_recommended, 2)]);
+      rows.push(["Achieved average illuminance at recommended spacing", uE(r.achieved_average_illuminance_lx, 2)]);
+      if (r.poles) {
+        var pc = r.poles;
+        var detail = r.layout === "single_sided"
+          ? String(pc.poles_side_a) + " on one side"
+          : String(pc.poles_side_a) + " side A + " + String(pc.poles_side_b) + " side B";
+        rows.push(["Poles for path length " + uL(pc.path_length_m, 2), String(pc.pole_count) + "  (" + detail + ")"]);
+        rows.push(["Pole-count rule", pc.rule]);
+        rows.push(["Uncovered end piece after the last station on row A", uL(pc.end_piece_m, 2)]);
+      } else {
+        rows.push(["Poles for a path length", "Enter a path length L to count poles."]);
+      }
+      rows.push(["Notes", r.notes.join(" ")]);
+      show("out-courtyard", rows);
+      var html = '<div class="products"><h3>Matching SOLARTODO product categories</h3><ul>';
+      var k;
+      for (k = 0; k < r.matching_product_categories.length; k += 1) {
+        var m = r.matching_product_categories[k];
+        html += '<li><a href="' + escapeHtml(m.url) + '" target="_blank" rel="noopener">' +
+          escapeHtml(m.label) + '</a> <span class="why">— ' + escapeHtml(m.reason) + '</span></li>';
+      }
+      html += '</ul></div>';
+      html += guidesAndExamplesHtml(r.engineering_guides, r.example_products);
+      document.getElementById("out-courtyard").insertAdjacentHTML("beforeend", html);
+    });
+  });
+  /* Dimming-profile energy estimate (v2.1.0): luminaire energy only, no PV or battery sizing, no prices. */
+  function plainOptional(id) {
+    var raw = document.getElementById(id).value;
+    if (raw === null || String(raw).trim() === "") {
+      return null;
+    }
+    var v = parseFloat(raw);
+    return isFinite(v) ? v : NaN;
+  }
+  document.getElementById("btn-dimming").addEventListener("click", function () {
+    catchRun("out-dimming", function () {
+      var preset = str("dm-preset");
+      var blocks = null;
+      if (preset === "custom") {
+        blocks = [];
+        var b;
+        for (b = 1; b <= 4; b += 1) {
+          var hh = plainOptional("dm-b" + b + "h");
+          if (hh === null) { continue; }
+          blocks.push([hh, plainOptional("dm-b" + b + "p")]);
+        }
+      }
+      var r = SLC.dimming_energy({
+        luminaire_power_w: num("dm-power"),
+        poles: num("dm-poles"),
+        luminaires_per_pole: num("dm-per"),
+        blocks: blocks,
+        preset: preset === "custom" ? null : preset,
+        night_hours: preset === "custom" ? null : num("dm-night"),
+        hours_before_midnight: preset === "custom" ? null : plainOptional("dm-hb"),
+        nights_per_year: num("dm-nights"),
+        standby_power_w: plainOptional("dm-standby") === null ? 0 : plainOptional("dm-standby"),
+        motion_boost_pct: plainOptional("dm-boost"),
+        motion_occupancy_pct: plainOptional("dm-occ"),
+        emission_factor_kg_per_kwh: plainOptional("dm-ef")
+      });
+      var rows = [
+        ["Luminaires", String(r.luminaire_count) + "  (" + r.poles + " poles × " + r.luminaires_per_pole + " per pole), connected load " + fmt(r.connected_load_kw, 2) + " kW"],
+        ["Schedule", r.preset ? r.preset.label + " (example levels, user-editable)" : "Custom blocks"],
+        ["Operating hours", fmt(r.night_hours, 2) + " h per night × " + fmt(r.nights_per_year, 0) + " nights = " + fmt(r.annual_operating_hours, 0) + " h per year"]
+      ];
+      var k;
+      for (k = 0; k < r.blocks.length; k += 1) {
+        var bl = r.blocks[k];
+        var lvl = fmt(bl.level_pct, 0) + " %";
+        if (bl.effective_level_pct !== bl.level_pct) {
+          lvl += " (effective " + fmt(bl.effective_level_pct, 1) + " % with motion boost)";
+        }
+        rows.push(["Block " + (k + 1), fmt(bl.hours, 2) + " h at " + lvl + " → " + fmt(bl.energy_per_luminaire_wh_per_night, 1) + " Wh per luminaire per night"]);
+      }
+      if (r.motion_sensing) {
+        rows.push(["Motion sensing", "boost " + fmt(r.motion_sensing.boost_pct, 0) + " %, occupancy " + fmt(r.motion_sensing.occupancy_pct, 1) + " % of the dimmed time"]);
+      }
+      rows.push(["Average output level", fmt(r.average_output_level_pct, 1) + " %  (" + fmt(r.equivalent_full_output_hours_per_night, 2) + " full-output hours per night)"]);
+      rows.push(["Annual luminaire energy without dimming", fmt(r.annual_energy_without_dimming_kwh, 0) + " kWh"]);
+      rows.push(["Annual luminaire energy with dimming", fmt(r.annual_energy_with_dimming_kwh, 0) + " kWh  (" + fmt(r.annual_energy_per_luminaire_kwh, 1) + " kWh per luminaire)"]);
+      if (r.standby_power_w > 0) {
+        rows.push(["Standby energy (included in both)", fmt(r.annual_standby_energy_kwh, 0) + " kWh per year"]);
+      }
+      rows.push(["Annual saving vs. no dimming", fmt(r.annual_saving_kwh, 0) + " kWh  (" + fmt(r.saving_pct, 1) + " %)"]);
+      if (r.emissions) {
+        rows.push(["Emissions avoided (your factor " + fmt(r.emissions.emission_factor_kg_per_kwh, 3) + " kg CO2e/kWh)", fmt(r.emissions.annual_kg_avoided, 0) + " kg CO2e per year"]);
+      }
+      rows.push(["Formula", r.formulas.energy_with_dimming]);
+      rows.push(["Notes", r.notes.join(" ")]);
+      show("out-dimming", rows);
+      var html = '<div class="products"><h3>Matching SOLARTODO lighting pages</h3><ul>';
+      for (k = 0; k < r.matching_product_categories.length; k += 1) {
+        var m = r.matching_product_categories[k];
+        html += '<li><a href="' + escapeHtml(m.url) + '" target="_blank" rel="noopener">' +
+          escapeHtml(m.label) + '</a> <span class="why">— ' + escapeHtml(m.reason) + '</span></li>';
+      }
+      html += '</ul></div>';
+      html += guidesAndExamplesHtml(r.engineering_guides, []);
+      document.getElementById("out-dimming").insertAdjacentHTML("beforeend", html);
+    });
+  });
+  /* Road-type presets (v1.4.0): fill typical inputs of every panel in the unit shown. */
+  function setField(id, quantity, metricValue) {
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    if (quantity) {
+      el.value = String(Number(SLC.from_metric(quantity, metricValue, units).toFixed(ROUND[quantity])));
+      el.removeAttribute("data-metric");
+      el.removeAttribute("data-shown");
+    } else {
+      el.value = String(metricValue);
+    }
+  }
+  document.getElementById("btn-preset").addEventListener("click", function () {
+    var status = document.getElementById("preset-status");
+    var p;
+    try {
+      p = SLC.get_preset(str("preset-id"));
+    } catch (err) {
+      status.textContent = String(err.message || err);
+      return;
+    }
+    document.getElementById("class-id").value = p.class_id;
+    setField("e-w", "length", p.width_m);
+    setField("e-n", null, p.luminaires_per_span);
+    setField("e-uf", null, p.utilization_factor);
+    setField("e-mf", null, p.maintenance_factor);
+    setField("s-uf", null, p.utilization_factor);
+    setField("s-mf", null, p.maintenance_factor);
+    setField("s-e", "illuminance", p.target_e_avg_lx);
+    setField("s-w", "length", p.width_m);
+    setField("s-h", "length", p.mounting_height_m);
+    document.getElementById("s-arr").value = p.arrangement;
+    setField("s-ratio", null, p.max_s_over_h);
+    setField("l-w", "length", p.width_m);
+    setField("l-h", "length", p.mounting_height_m);
+    document.getElementById("l-arr").value = p.arrangement;
+    setField("m-w", "length", p.width_m);
+    if (document.getElementById("m-arr").querySelector('option[value="' + p.arrangement + '"]')) {
+      document.getElementById("m-arr").value = p.arrangement;
+    }
+    setField("m-ratio", null, p.max_s_over_h);
+    setField("h-e", "illuminance", p.target_e_avg_lx);
+    setField("h-uf", null, p.utilization_factor);
+    setField("h-mf", null, p.maintenance_factor);
+    if (p.site_length_m !== null) {
+      setField("h-len", "length", p.site_length_m);
+      setField("h-w", "length", p.site_width_m);
+      setField("h-h", "length", p.mounting_height_m);
+      setField("h-per", null, p.luminaires_per_mast);
+      setField("h-ratio", null, p.max_s_over_h);
+    }
+    var outs = document.querySelectorAll(".result");
+    var k;
+    for (k = 0; k < outs.length; k += 1) { outs[k].hidden = true; }
+    status.textContent = p.label + ": indicative class " + p.class_id + ", about " +
+      fmt(p.target_e_avg_lx, 1) + " lx average. Typical starting values only; luminaire flux is yours to enter. " +
+      SLC.PRELIMINARY_LABEL;
+  });
+  /* Shareable link (v1.1.0) */
+  var PRIMARY = {
+    "class": "btn-class", illum: "btn-illum", space: "btn-space",
+    layout: "btn-layout", mast: "btn-mast", height: "btn-height",
+    courtyard: "btn-courtyard",
+    dimming: "btn-dimming"
+  };
+  function activeTabKey() {
+    var sel = document.querySelector('.tabs button[aria-selected="true"]');
+    return sel ? sel.id.replace(/^tab-/, "") : "class";
+  }
+  function collectFields() {
+    var fields = {};
+    var els = document.querySelectorAll("main input[id], main select[id]");
+    var k;
+    for (k = 0; k < els.length; k += 1) {
+      fields[els[k].id] = els[k].value;
+    }
+    return fields;
+  }
+  function applyHash() {
+    var st = SLC.decode_share_state(window.location.hash);
+    var keys = Object.keys(st.fields);
+    if (!st.tab && !keys.length) {
+      return;
+    }
+    var k;
+    if (st.fields.units === "metric" || st.fields.units === "imperial") {
+      setUnits(st.fields.units, false);   /* values in the link are already in that unit */
+    }
+    for (k = 0; k < keys.length; k += 1) {
+      var el = document.getElementById(keys[k]);
+      if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
+        el.value = st.fields[keys[k]];
+      }
+    }
+    if (st.tab && PRIMARY[st.tab] && document.getElementById("tab-" + st.tab)) {
+      activate("tab-" + st.tab);
+      document.getElementById(PRIMARY[st.tab]).click();
+    }
+  }
+  document.getElementById("btn-share").addEventListener("click", function () {
+    var hash = SLC.encode_share_state({ tab: activeTabKey(), fields: collectFields() });
+    var url = window.location.href.split("#")[0] + "#" + hash;
+    try {
+      window.history.replaceState(null, "", "#" + hash);
+    } catch (e) { /* sandboxed iframe: ignore */ }
+    var status = document.getElementById("share-status");
+    function done(msg) { status.textContent = msg; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        done("Link copied: " + url);
+      }, function () {
+        done("Copy this link: " + url);
+      });
+    } else {
+      done("Copy this link: " + url);
+    }
+  });
+  /* Result export (v1.3.0): file is built in the browser, nothing is uploaded. */
+  function downloadExport(kind) {
+    var status = document.getElementById("export-status");
+    if (!lastExport) {
+      status.textContent = "Calculate a result first.";
+      return;
+    }
+    var meta = { command: lastExport.command, units: lastExport.units };
+    var text = kind === "csv" ? SLC.export_csv(lastExport.rows, meta) : SLC.export_json(lastExport.rows, meta);
+    var name = "street-lighting-" + lastExport.command + "-" + lastExport.units + "." + kind;
+    try {
+      var blob = new Blob([kind === "csv" ? "\ufeff" + text : text], { type: kind === "csv" ? "text/csv;charset=utf-8" : "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      status.textContent = "Saved " + name;
+    } catch (e) {
+      status.textContent = "Download not available in this browser.";
+    }
+  }
+  document.getElementById("btn-export-csv").addEventListener("click", function () { downloadExport("csv"); });
+  document.getElementById("btn-export-json").addEventListener("click", function () { downloadExport("json"); });
+  window.addEventListener("hashchange", applyHash);
+  applyHash();
+})();
+
+</script>
+</body>
+</html>

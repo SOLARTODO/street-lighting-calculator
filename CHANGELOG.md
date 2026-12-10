@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [2.1.1] — 2026-12-09 — clean baseline
+
+This release starts a fresh, single-commit history for the repository. Earlier
+versions are summarised below; their individual commits and releases were retired.
+
+### Changed
+- Single-source version: `VERSION` is the only place to edit; `tools/sync_version.py`
+  writes it into the package, page footer, JSON-LD, README, Hugging Face card and tests,
+  and `--check` fails when any of them disagree. Page, README, release tag and Hugging
+  Face title now all show 2.1.1.
+- JSON-LD publisher is `SOLARTODO LIMITED` with `@id` `https://solartodo.com/#organization`.
+
+### Removed
+- Repository-side brand-check script and CI template (checks now run before publishing,
+  outside the repository).
+
+## Earlier versions (summary)
+
+- **2.1.0** (2026-12-09): dimming-profile energy estimate for the luminaires only (web tab, Python, CLI, JS;
+  presets, custom blocks, motion sensing; annual kWh and % saving; no PV or battery sizing, no prices).
+- **2.0.0** (2026-12-09): SOLARTODO-only sources; SOLARTODO engineering guides and example
+  product pages under each result; JSON Schema for product categories.
+- **1.6.x** (2026-12-07/09): courtyard and pathway spacing mode (web, Python, CLI, JS).
+- **1.5.0** (2026-12-06): SVG pole-layout plan view.
+- **1.4.0** (2026-12-05): road-type presets (residential, arterial, highway, car park, pathway).
+- **1.3.0** (2026-12-04): CSV / JSON result export.
+- **1.2.0** (2026-12-03): metric/imperial unit switch; preliminary-selection label.
+- **1.1.0** (2026-12-03): matching SOLARTODO product category links, shareable links, output schema.
+- **1.0.0**: lighting class, average illuminance (lumen method), pole spacing, high-mast layout.

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SOLARTODO/street-lighting-calculator/blob/main/docs/schema/product-categories.schema.json",
+  "title": "suggest_product_categories result",
+  "description": "Output of street_lighting_calculator.suggest_product_categories (Python) and SLC.suggest_product_categories (JavaScript), version 2.0.0 and later. Navigation links only: no prices, no PV or battery sizing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "application",
+    "mounting_height_m",
+    "matches",
+    "engineering_guides",
+    "example_products",
+    "note"
+  ],
+  "properties": {
+    "application": {
+      "type": "string",
+      "enum": [
+        "road",
+        "conflict_area",
+        "pedestrian",
+        "area"
+      ],
+      "description": "Normalised application. Lighting-class family letters M, C and P map to road, conflict_area and pedestrian."
+    },
+    "mounting_height_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0,
+      "description": "Mounting height used for the match, in metres, or null when not given."
+    },
+    "matches": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category_id",
+          "label",
+          "url",
+          "reason"
+        ],
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "enum": [
+              "smart-streetlight",
+              "solar-streetlight",
+              "led-street-light-head",
+              "sectional-tapered-pole",
+              "smart-pole-configurator",
+              "high-mast-pole",
+              "courtyard-light"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://(mall\\.)?solartodo\\.com/"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string"
+    },
+    "engineering_guides": {
+      "type": "array",
+      "description": "SOLARTODO engineering guide pages for the application.",
+      "items": {
+        "type": "object",
+        "required": [
+          "guide_id",
+          "label",
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://solartodo\\.com/"
+          }
+        }
+      }
+    },
+    "example_products": {
+      "type": "array",
+      "description": "Example SOLARTODO product pages, closest listed mounting height first. Empty for large areas and heights from 15 m.",
+      "items": {
+        "type": "object",
+        "required": [
+          "product_id",
+          "label",
+          "url",
+          "listed_mounting_height_m"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "product_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://solartodo\\.com/products/"
+          },
+          "listed_mounting_height_m": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

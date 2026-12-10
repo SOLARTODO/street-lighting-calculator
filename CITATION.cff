@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: Street Lighting Calculator
+version: 2.1.1
+license: MIT
+date-released: "2026-12-09"
+repository-code: "https://github.com/SOLARTODO/street-lighting-calculator"
+url: "https://solartodo.com"
+abstract: >
+  Open-source street and area lighting calculator for lighting class
+  selection, average illuminance (lux), pole spacing, layout checks
+  and high-mast area lighting, in the style of EN 13201 and CIE 115.
+  Published by SOLARTODO LIMITED.
+authors:
+  - name: SOLARTODO LIMITED
+    website: "https://solartodo.com"
+keywords:
+  - street lighting calculator
+  - pole spacing
+  - illuminance
+  - lux
+  - EN 13201
+  - CIE 115
+  - lighting design
+  - high-mast lighting
