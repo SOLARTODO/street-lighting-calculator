@@ -60,11 +60,12 @@ from .mounting import (
 from .plan import layout_plan_svg, plan_poles
 from .courtyard import P_CLASSES, courtyard_pathway_spacing, pole_count
 from .dimming import DIMMING_PRESETS, dimming_energy, dimming_preset
+from .uniformity import parse_grid, uniformity_check
 from .presets import PRESET_IDS, get_preset, list_presets, preset_plan
 from .export import export_text, to_csv, to_json
 from .units import add_imperial, from_metric, to_metric, unit_label
 
-__version__ = "2.1.1"
+__version__ = "2.2.0"
 __all__ = [
     "DEFAULT_Q0",
     "LIGHTING_CLASSES",
@@ -118,6 +119,8 @@ __all__ = [
     "DIMMING_PRESETS",
     "dimming_energy",
     "dimming_preset",
+    "parse_grid",
+    "uniformity_check",
     "to_csv",
     "to_json",
 ]

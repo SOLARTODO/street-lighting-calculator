@@ -16,8 +16,8 @@ indicative figures labelled as such, public sources only.
 | Done | 1.6.0 | Courtyard and pathway spacing mode (low-height P-class luminaires) |
 | Done | 2.0.0 | SOLARTODO-only sources: engineering guide links and example SOLARTODO product pages under each result |
 | Done | 2.1.0 | Dimming-profile energy estimate for the luminaires only (presets, custom blocks, motion sensing; annual kWh and % saving; no PV or battery sizing) |
-| Next | 2.2.0 | Uniformity Uo / Ul quick check from a small point grid |
-| Planned | 2.3.0 | Dusk-to-dawn operating hours by latitude and month (astronomical-clock style) to feed the dimming estimate |
+| Done | 2.2.0 | Uniformity quick check from a point grid (Uo, Emin/Emax, per-row ratios, optional PASS / FAIL against C / P class or own targets) |
+| Next | 2.3.0 | Dusk-to-dawn operating hours by latitude and month (astronomical-clock style) to feed the dimming estimate |
 | Planned | 2.4.0 | Interface languages (es, fr, ar, pt, ru, ko, ja) |
 
 Ideas and bug reports: [open an issue](https://github.com/SOLARTODO/street-lighting-calculator/issues).

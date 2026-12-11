@@ -11,7 +11,7 @@ var rows = [["Average illuminance", "30.857 lx"], ["Formula", "E = a, \"b\""], [
 test("json envelope", function () {
   var d = JSON.parse(slc.export_json(rows, { command: "illum", units: "imperial" }));
   assert.strictEqual(d.tool, "street-lighting-calculator");
-  assert.strictEqual(d.version, "2.1.1");
+  assert.strictEqual(d.version, "2.2.0");
   assert.strictEqual(d.publisher, "SOLARTODO LIMITED");
   assert.deepStrictEqual(d.sources, ["https://solartodo.com"]);
   assert.strictEqual(d.units, "imperial");

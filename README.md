@@ -1,6 +1,6 @@
 # Street Lighting Calculator
 
-[![Version](https://img.shields.io/badge/version-2.1.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-street--lighting--calculator-yellow)](https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator)
 
@@ -26,6 +26,7 @@ This tool is intended for engineers, municipal designers, students, and for AI /
 | Shareable link | One click copies a URL that restores all inputs and the active calculator |
 | Courtyard / pathway | Spacing for low-height P-class luminaires on paths and courtyards, S/H-capped recommended spacing and pole count for a path length |
 | Dimming energy | Annual luminaire kWh under a dimming schedule (presets, custom blocks, motion sensing) and % saving versus no dimming — luminaires only, no PV or battery sizing, no prices |
+| Uniformity check | Uo = E_min / E_avg, E_min / E_max and per-row ratios from a grid of lux values, with optional PASS / FAIL against indicative C / P class values or your targets |
 
 The same functions are available as:
 
@@ -79,6 +80,30 @@ Under each result the web app links the SOLARTODO engineering guides for the app
 Python: `engineering_guides(application)` and `example_products(application, mounting_height_m=None)`; both are also included in `suggest_product_categories()` results. Every link was checked for HTTP 200 (`python tools/check_links.py`). Navigation only: no prices, no solar-panel or battery sizing.
 
 **Preliminary selection reference only; construction must follow project-issued construction drawings.**
+
+## Uniformity quick check (new in 2.2.0)
+
+The **Uniformity check** tab (CLI `uniformity`, Python `uniformity_check`, JavaScript `SLC.uniformity_check`) takes the
+horizontal illuminance in lux at the points of a small rectangular grid (from a photometric program, a manufacturer file
+or site measurements; one row per line, each row running along the road or path) and returns E_avg, E_min, E_max,
+overall uniformity Uo = E_min / E_avg, E_min / E_max, the same figures per row, and the position of the lowest point.
+Targets come from an indicative C or P class (`--class P4`) or from your own values (`--target-e-avg`, `--target-e-min`,
+`--target-uo`); the result shows PASS / FAIL for each. M classes are luminance based, so give your own illuminance targets there.
+
+```
+python -m street_lighting_calculator uniformity --grid "22,18,20;19,15,17;21,16,19" --class P4
+```
+
+```python
+from street_lighting_calculator import uniformity_check
+r = uniformity_check([[22, 18, 20], [19, 15, 17], [21, 16, 19]], class_id="P4")
+r["overall_uniformity_uo"]   # 0.808...
+r["all_checks_pass"]         # True
+```
+
+The result describes only the points you enter; a coarse grid can miss the true minimum. Finish with the full
+point-by-point calculation (EN 13201-3 / CIE 140). Lighting only: no PV, battery or price figures.
+Preliminary selection reference only; construction must follow project-issued construction drawings.
 
 ## Dimming-profile energy estimate (new in 2.1.0)
 
@@ -373,6 +398,8 @@ node tests/js/test_calc.js
 node tests/js/test_share_and_validation.js
 node tests/js/test_units.js
 node tests/js/test_dimming.js
+node tests/js/test_uniformity.js
+node tests/js/test_ui_uniformity.js
 node tests/js/test_ui_dimming.js   # UI tests need jsdom (npm i jsdom)
 ```
 
@@ -411,6 +438,7 @@ street lighting calculator, road lighting calculator, pole spacing calculator, a
 - [ROADMAP.md](ROADMAP.md) — planned features
 - [docs/schema/](docs/schema/) — JSON Schema for machine-readable outputs
 - [CITATION.cff](CITATION.cff) — citation metadata
+- `street_lighting_calculator/uniformity.py` — uniformity quick check from a point grid (v2.2.0)
 - `street_lighting_calculator/dimming.py` — dimming-profile energy estimate for the luminaires (v2.1.0)
 - `street_lighting_calculator/courtyard.py` — courtyard and pathway spacing mode (v1.6.0)
 - `street_lighting_calculator/plan.py` — SVG pole-layout plan view (v1.5.0)

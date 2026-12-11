@@ -24,6 +24,7 @@ from . import (
 from .presets import PRESET_IDS, get_preset, list_presets, preset_plan
 from .courtyard import P_CLASSES, courtyard_pathway_spacing
 from .dimming import DIMMING_PRESETS, dimming_energy
+from .uniformity import parse_grid, uniformity_check
 from .export import FORMATS, export_text
 from .labels import PRELIMINARY_LABEL
 from .units import QUANTITIES, UNIT_SYSTEMS, add_imperial, from_metric, to_metric
@@ -47,7 +48,7 @@ def _build_parser() -> argparse.ArgumentParser:
         description=(
             "Open-source street and area lighting calculator: lighting class, "
             "average illuminance, pole spacing, layout, high-mast, mounting height and "
-            "a dimming-profile energy estimate for the luminaires."
+            "a dimming-profile energy estimate for the luminaires and a uniformity quick check."
         ),
     )
     parser.add_argument(
@@ -155,6 +156,19 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cy.add_argument("--length", type=float, default=None, help="Optional path length (in --units) to count poles.")
     p_cy.add_argument("--max-s-over-h", type=float, default=4.0,
                       help="Maximum spacing-to-height ratio (planning practice, user-editable, not a standard limit).")
+
+    p_uni = sub.add_parser(
+        "uniformity",
+        help="Uniformity quick check (Uo, Emin/Emax, per-row ratios) from a grid of illuminance values in lux.",
+    )
+    p_uni.add_argument("--grid", default=None,
+                       help="Grid of lux values: rows separated by ';' or '/', values by commas or spaces, e.g. \"22,18,20;19,15,17\".")
+    p_uni.add_argument("--file", default=None, help="Text file with one grid row per line (lux values).")
+    p_uni.add_argument("--class", dest="class_id", default=None,
+                       help="C or P class whose indicative E_avg, E_min and Uo are used as targets (e.g. P4, C2).")
+    p_uni.add_argument("--target-e-avg", type=float, default=None, help="Your target average illuminance (lx).")
+    p_uni.add_argument("--target-e-min", type=float, default=None, help="Your target minimum illuminance (lx).")
+    p_uni.add_argument("--target-uo", type=float, default=None, help="Your target overall uniformity Uo (0-1).")
 
     p_dim = sub.add_parser(
         "dimming",
@@ -345,6 +359,23 @@ def main(argv: list[str] | None = None) -> int:
                     motion_boost_pct=args.motion_boost,
                     motion_occupancy_pct=args.motion_occupancy,
                     emission_factor_kg_per_kwh=args.emission_factor,
+                )
+            )
+        elif args.cmd == "uniformity":
+            if bool(args.grid) == bool(args.file):
+                raise ValueError("Give exactly one of --grid or --file.")
+            if args.file:
+                with open(args.file, encoding="utf8") as fh:
+                    text = fh.read()
+            else:
+                text = args.grid.replace(";", "\n").replace("/", "\n")
+            _print(
+                uniformity_check(
+                    parse_grid(text),
+                    class_id=args.class_id,
+                    e_avg_target_lx=args.target_e_avg,
+                    e_min_target_lx=args.target_e_min,
+                    uo_target=args.target_uo,
                 )
             )
         elif args.cmd == "convert":

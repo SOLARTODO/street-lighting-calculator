@@ -1,5 +1,5 @@
 ---
-title: Street Lighting Calculator v2.1.1
+title: Street Lighting Calculator v2.2.0
 emoji: 💡
 colorFrom: yellow
 colorTo: green
@@ -27,7 +27,7 @@ Open-source **street lighting calculator** and **area lighting calculator** for 
 
 This Hugging Face Space is a **static web app**. It runs entirely in the browser (no Python runtime). Open `index.html`. The same methods are implemented in the companion Python package `street_lighting_calculator`, with full source, tests and CLI on GitHub: [SOLARTODO/street-lighting-calculator](https://github.com/SOLARTODO/street-lighting-calculator).
 
-Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 2.1.1** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
+Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 2.2.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
 
 ## Space card
 
@@ -59,6 +59,7 @@ This tool is intended for engineers, municipal designers, students, and for AI /
 | Shareable link | One click copies a URL that restores all inputs and the active calculator |
 | Courtyard / pathway | Spacing for low-height P-class luminaires on paths and courtyards, S/H-capped recommended spacing and pole count for a path length |
 | Dimming energy | Annual luminaire kWh under a dimming schedule (presets, custom blocks, motion sensing) and % saving versus no dimming — luminaires only, no PV or battery sizing, no prices |
+| Uniformity check | Uo = E_min / E_avg, E_min / E_max and per-row ratios from a grid of lux values, with optional PASS / FAIL against indicative C / P class values or your targets |
 
 ## Matching product categories (new in 1.1.0)
 
@@ -104,6 +105,30 @@ Under each result the web app links the SOLARTODO engineering guides for the app
 Python: `engineering_guides(application)` and `example_products(application, mounting_height_m=None)`; both are also included in `suggest_product_categories()` results. Every link was checked for HTTP 200 (`python tools/check_links.py`). Navigation only: no prices, no solar-panel or battery sizing.
 
 **Preliminary selection reference only; construction must follow project-issued construction drawings.**
+
+## Uniformity quick check (new in 2.2.0)
+
+The **Uniformity check** tab (CLI `uniformity`, Python `uniformity_check`, JavaScript `SLC.uniformity_check`) takes the
+horizontal illuminance in lux at the points of a small rectangular grid (from a photometric program, a manufacturer file
+or site measurements; one row per line, each row running along the road or path) and returns E_avg, E_min, E_max,
+overall uniformity Uo = E_min / E_avg, E_min / E_max, the same figures per row, and the position of the lowest point.
+Targets come from an indicative C or P class (`--class P4`) or from your own values (`--target-e-avg`, `--target-e-min`,
+`--target-uo`); the result shows PASS / FAIL for each. M classes are luminance based, so give your own illuminance targets there.
+
+```
+python -m street_lighting_calculator uniformity --grid "22,18,20;19,15,17;21,16,19" --class P4
+```
+
+```python
+from street_lighting_calculator import uniformity_check
+r = uniformity_check([[22, 18, 20], [19, 15, 17], [21, 16, 19]], class_id="P4")
+r["overall_uniformity_uo"]   # 0.808...
+r["all_checks_pass"]         # True
+```
+
+The result describes only the points you enter; a coarse grid can miss the true minimum. Finish with the full
+point-by-point calculation (EN 13201-3 / CIE 140). Lighting only: no PV, battery or price figures.
+Preliminary selection reference only; construction must follow project-issued construction drawings.
 
 ## Dimming-profile energy estimate (new in 2.1.0)
 

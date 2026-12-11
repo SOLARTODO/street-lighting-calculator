@@ -19,13 +19,13 @@ RES = average_illuminance(18000, 0.48, 0.8, 32, 7, 1).as_dict()
 
 
 def test_version():
-    assert __version__ == "2.1.1"
+    assert __version__ == "2.2.0"
 
 
 def test_json_envelope():
     doc = json.loads(to_json(RES, "illuminance", "metric"))
     assert doc["tool"] == "street-lighting-calculator"
-    assert doc["version"] == "2.1.1"
+    assert doc["version"] == "2.2.0"
     assert doc["publisher"] == "SOLARTODO LIMITED"
     assert doc["sources"] == ["https://solartodo.com"]
     assert doc["result"] == RES

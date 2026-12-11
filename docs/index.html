@@ -28,7 +28,7 @@
     "applicationCategory": "EngineeringApplication",
     "applicationSubCategory": "Outdoor lighting design",
     "operatingSystem": "Web browser",
-    "softwareVersion": "2.1.1",
+    "softwareVersion": "2.2.0",
     "dateModified": "2026-12-09",
     "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
@@ -53,7 +53,8 @@
       "SOLARTODO engineering guide links and example product pages by application and mounting height",
       "Download the current result as CSV or JSON (web app, Python API and command line)",
       "Courtyard and pathway spacing mode for low-height P-class luminaires, with pole count for a path length",
-      "Dimming-profile energy estimate for the luminaires only: annual kWh and saving versus no dimming (presets, custom blocks, motion sensing)"
+      "Dimming-profile energy estimate for the luminaires only: annual kWh and saving versus no dimming (presets, custom blocks, motion sensing)",
+      "Uniformity quick check from a point grid: E_avg, E_min, Uo, E_min/E_max and per-row ratios, with optional comparison against indicative C / P class values"
     ],
     "author": {
       "@type": "Organization",
@@ -180,7 +181,7 @@ label {
   font-weight: 600;
   color: var(--navy);
 }
-input, select {
+input, select, textarea {
   font: inherit;
   font-weight: 400;
   color: var(--ink);
@@ -189,7 +190,7 @@ input, select {
   padding: 0.45rem 0.55rem;
   background: #fff;
 }
-input:focus, select:focus, button:focus {
+input:focus, select:focus, textarea:focus, button:focus {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
@@ -277,7 +278,7 @@ footer a { color: var(--gold); }
       <img class="logo" src="logo.png" width="64" height="64" alt="SOLARTODO logo">
       <div>
         <h1>Street Lighting Calculator</h1>
-        <p class="tag">Lighting class, illuminance (lux), pole spacing, high-mast layout and dimming energy · <span id="app-version">v2.1.1</span></p>
+        <p class="tag">Lighting class, illuminance (lux), pole spacing, high-mast layout dimming energy and uniformity check · <span id="app-version">v2.2.0</span></p>
       </div>
     </div>
   </header>
@@ -296,6 +297,7 @@ footer a { color: var(--gold); }
       <button type="button" role="tab" id="tab-height" aria-controls="panel-height" aria-selected="false">Mounting height</button>
       <button type="button" role="tab" id="tab-courtyard" aria-controls="panel-courtyard" aria-selected="false">Courtyard / pathway</button>
       <button type="button" role="tab" id="tab-dimming" aria-controls="panel-dimming" aria-selected="false">Dimming energy</button>
+      <button type="button" role="tab" id="tab-uniformity" aria-controls="panel-uniformity" aria-selected="false">Uniformity check</button>
     </div>
     <div class="share-bar" id="preset-bar">
       <label class="unit-switch">Road-type preset
@@ -550,6 +552,30 @@ footer a { color: var(--gold); }
       <div class="result" id="out-dimming" hidden></div>
     </section>
 
+    <section class="panel" id="panel-uniformity" role="tabpanel" aria-labelledby="tab-uniformity" hidden>
+      <h2>Uniformity quick check from a point grid</h2>
+      <p class="note">Paste the horizontal illuminance (lx) at the calculation points of a small rectangular grid, one row per line (values separated by commas, spaces or semicolons). Each row should run along the road or path. The tool reports E<sub>avg</sub>, E<sub>min</sub>, E<sub>max</sub>, overall uniformity U<sub>o</sub> = E<sub>min</sub> / E<sub>avg</sub>, E<sub>min</sub> / E<sub>max</sub>, per-row ratios and the lowest point, and can compare them with indicative C / P class values or your own targets. Illuminance is entered in lux.</p>
+      <div class="grid">
+        <label>Illuminance grid (lx), one row per line<textarea id="un-grid" rows="6" spellcheck="false">22, 18, 20, 19
+19, 15, 17, 16
+21, 16, 19, 18</textarea></label>
+        <label>Compare with class (optional)
+          <select id="un-class">
+            <option value="">None (use my targets)</option>
+            <option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option>
+            <option value="P4" selected>P4</option><option value="P5">P5</option><option value="P6">P6</option>
+            <option value="C0">C0</option><option value="C1">C1</option><option value="C2">C2</option>
+            <option value="C3">C3</option><option value="C4">C4</option><option value="C5">C5</option>
+          </select>
+        </label>
+        <label>Own target E_avg (lx, optional)<input id="un-eavg" type="number" value="" min="0" step="0.1"></label>
+        <label>Own target E_min (lx, optional)<input id="un-emin" type="number" value="" min="0" step="0.1"></label>
+        <label>Own target Uo (0-1, optional)<input id="un-uo" type="number" value="" min="0" max="1" step="0.01"></label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-uniformity">Check uniformity</button></div>
+      <div class="result" id="out-uniformity" hidden></div>
+    </section>
+
     <section class="how" id="how-it-works">
       <h2>How it works, formulas and limitations</h2>
       <p>This page runs entirely in your browser. The calculation engine is the same method set as the companion Python package <code>street_lighting_calculator</code>.</p>
@@ -591,6 +617,8 @@ E_dim  = N * P * EFH * nights / 1000 + N * P_standby * 24 * nights / 1000   (kWh
 E_full = N * P * H   * nights / 1000 + N * P_standby * 24 * nights / 1000
 saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
       <p>Presets are built from the operating hours per night H and the hours from switch-on to midnight (default H/2): full night 100 %; 100 % then 50 % or 30 % after midnight; motion sensing with a 20 % base after midnight, boost to 100 % for 20 % of the time. These are example levels you can change, not a recommendation for a specific road. Real drivers draw slightly more than the proportional value at deep dimming, so use measured driver data where available, and confirm that the lighting class still holds at the lowest programmed level. No PV generation, battery or autonomy sizing, no prices or running costs; an emission figure appears only with your own grid factor.</p>
+      <h3>Uniformity quick check (v2.2.0)</h3>
+      <p>The <strong>Uniformity check</strong> tab takes illuminance values (lx) at the points of a rectangular grid and computes E<sub>avg</sub> = Σ E<sub>i</sub> / n, E<sub>min</sub>, E<sub>max</sub>, U<sub>o</sub> = E<sub>min</sub> / E<sub>avg</sub> and E<sub>min</sub> / E<sub>max</sub>, plus the same figures per row. Targets come from an indicative C or P class or from your own values; M classes are luminance based and are not used here. The result describes only the points you entered; the final check is the full point-by-point calculation to EN 13201-3 / CIE 140.</p>
       <h3>Matching product categories</h3>
       <p>After a result, the page lists the public SOLARTODO category pages that fit the application and mounting height: courtyard and garden lights for low pedestrian paths (up to about 5 m), LED street light heads, poles and smart poles for roads (about 6–14 m), and high-mast poles for large areas or heights from about 15 m. This is navigation only. It does not pick a model, quote prices, or size solar panels or batteries.</p>
       <h3>Metric and imperial units</h3>
@@ -612,7 +640,7 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
   </main>
   <footer>
     <div class="foot-inner">
-      <p>Version 2.1.1 · Open-source (MIT) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a> · Source, tests and Python package: <a href="https://github.com/SOLARTODO/street-lighting-calculator">GitHub</a> · <a href="https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md">Changelog</a></p>
+      <p>Version 2.2.0 · Open-source (MIT) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a> · Source, tests and Python package: <a href="https://github.com/SOLARTODO/street-lighting-calculator">GitHub</a> · <a href="https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md">Changelog</a></p>
       <p>Related: <a href="https://solartodo.com/products/smart-streetlight">smart street lights</a> · <a href="https://solartodo.com/products/solar-streetlight">solar street lights</a> · <a href="https://mall.solartodo.com/c/led-street-light-head">LED street light heads</a> · <a href="https://mall.solartodo.com/c/solar-courtyard-light">courtyard lights</a> · <a href="https://mall.solartodo.com/p/pole-high-mast">high-mast pole</a> · <a href="https://solartodo.com/guides/smart-streetlight-engineering-guide">smart streetlight engineering guide</a></p>
     </div>
   </footer>
@@ -809,7 +837,8 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
     "tab-mast": "panel-mast",
     "tab-height": "panel-height",
     "tab-courtyard": "panel-courtyard",
-    "tab-dimming": "panel-dimming"
+    "tab-dimming": "panel-dimming",
+    "tab-uniformity": "panel-uniformity"
   };
   function activate(tabId) {
     var t;
@@ -1175,6 +1204,52 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
       document.getElementById("out-dimming").insertAdjacentHTML("beforeend", html);
     });
   });
+  /* Uniformity quick check (v2.2.0): point-grid statistics, lighting only. */
+  document.getElementById("btn-uniformity").addEventListener("click", function () {
+    catchRun("out-uniformity", function () {
+      var cls = str("un-class");
+      var r = SLC.uniformity_check({
+        grid: document.getElementById("un-grid").value,
+        class_id: cls === "" ? null : cls,
+        e_avg_target_lx: plainOptional("un-eavg"),
+        e_min_target_lx: plainOptional("un-emin"),
+        uo_target: plainOptional("un-uo")
+      });
+      var rows = [];
+      rows.push(["Grid", r.rows + " rows x " + r.columns + " points = " + r.points + " points"]);
+      rows.push(["Average illuminance E_avg", fmt(r.e_avg_lx, 2) + " lx"]);
+      rows.push(["Minimum illuminance E_min", fmt(r.e_min_lx, 2) + " lx  (row " + r.lowest_point.row + ", point " + r.lowest_point.column + ")"]);
+      rows.push(["Maximum illuminance E_max", fmt(r.e_max_lx, 2) + " lx"]);
+      rows.push(["Overall uniformity Uo = E_min / E_avg", fmt(r.overall_uniformity_uo, 3)]);
+      rows.push(["E_min / E_max", fmt(r.min_over_max, 3)]);
+      var q;
+      for (q = 0; q < r.row_stats.length; q += 1) {
+        var rs = r.row_stats[q];
+        rows.push(["Row " + rs.row + " min / avg / max (min/max)", fmt(rs.e_min_lx, 2) + " / " + fmt(rs.e_avg_lx, 2) + " / " + fmt(rs.e_max_lx, 2) + " lx  (" + fmt(rs.min_over_max, 3) + ")"]);
+      }
+      for (q = 0; q < r.checks.length; q += 1) {
+        var c = r.checks[q];
+        rows.push(["Check " + c.name + " " + c.relation + " " + fmt(c.target, c.name === "Uo" ? 2 : 1) + (c.unit ? " " + c.unit : ""), (c.pass ? "PASS" : "FAIL") + " (" + fmt(c.value, c.name === "Uo" ? 3 : 2) + (c.unit ? " " + c.unit : "") + ")"]);
+      }
+      if (r.all_checks_pass !== null) {
+        rows.push(["Overall against targets", r.all_checks_pass ? "All checks pass" : "At least one check fails"]);
+      }
+      rows.push(["Formula", r.formulas.uo]);
+      rows.push(["Notes", r.notes.join(" ")]);
+      rows.push(["Note", r.preliminary_note]);
+      show("out-uniformity", rows);
+      var html = '<div class="products"><h3>Matching SOLARTODO lighting pages</h3><ul>';
+      var k;
+      for (k = 0; k < r.matching_product_categories.length; k += 1) {
+        var m = r.matching_product_categories[k];
+        html += '<li><a href="' + escapeHtml(m.url) + '" target="_blank" rel="noopener">' +
+          escapeHtml(m.label) + '</a> <span class="why">— ' + escapeHtml(m.reason) + '</span></li>';
+      }
+      html += '</ul></div>';
+      html += guidesAndExamplesHtml(r.engineering_guides, []);
+      document.getElementById("out-uniformity").insertAdjacentHTML("beforeend", html);
+    });
+  });
   /* Road-type presets (v1.4.0): fill typical inputs of every panel in the unit shown. */
   function setField(id, quantity, metricValue) {
     var el = document.getElementById(id);
@@ -1238,7 +1313,8 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
     "class": "btn-class", illum: "btn-illum", space: "btn-space",
     layout: "btn-layout", mast: "btn-mast", height: "btn-height",
     courtyard: "btn-courtyard",
-    dimming: "btn-dimming"
+    dimming: "btn-dimming",
+    uniformity: "btn-uniformity"
   };
   function activeTabKey() {
     var sel = document.querySelector('.tabs button[aria-selected="true"]');
@@ -1246,7 +1322,7 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
   }
   function collectFields() {
     var fields = {};
-    var els = document.querySelectorAll("main input[id], main select[id]");
+    var els = document.querySelectorAll("main input[id], main select[id], main textarea[id]");
     var k;
     for (k = 0; k < els.length; k += 1) {
       fields[els[k].id] = els[k].value;
@@ -1265,7 +1341,7 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
     }
     for (k = 0; k < keys.length; k += 1) {
       var el = document.getElementById(keys[k]);
-      if (el && (el.tagName === "INPUT" || el.tagName === "SELECT")) {
+      if (el && (el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA")) {
         el.value = st.fields[keys[k]];
       }
     }

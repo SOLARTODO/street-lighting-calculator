@@ -1783,7 +1783,143 @@
     };
   }
 
-  var VERSION = "2.1.1";
+  /* ---- Uniformity quick check from a point grid (v2.2.0, mirrors street_lighting_calculator/uniformity.py) ---- */
+  var UNIFORMITY_MAX_POINTS = 2500;
+  var UNIFORMITY_CATEGORY_IDS = ["smart-streetlight", "led-street-light-head"];
+  var UNIFORMITY_CATEGORY_REASONS = {
+    "smart-streetlight": "Smart street lights for roads and pathways; ask for the photometric file to run the full point-by-point check.",
+    "led-street-light-head": "Engineering LED street light heads for roads and pathways."
+  };
+  var UNIFORMITY_METHOD_NOTE = "Uo and the other ratios come only from the points you entered. A coarse grid can " +
+    "miss the true minimum; use the point density required by EN 13201-3 / CIE 140 " +
+    "for the final check.";
+
+  function parseGrid(text) {
+    var rows = [];
+    String(text).replace(/\r/g, "\n").split("\n").forEach(function (line) {
+      var parts = line.trim().split(/[,;\s]+/).filter(function (x) { return x !== ""; });
+      if (!parts.length) { return; }
+      var nums = parts.map(function (x) { return /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(x) ? parseFloat(x) : NaN; });
+      if (nums.some(function (v) { return isNaN(v); })) {
+        throw new Error("Grid values must be numbers, got " + pyRepr(line.trim()) + ".");
+      }
+      rows.push(nums);
+    });
+    return rows;
+  }
+
+  var UNIFORMITY_ARG_NAMES = ["grid", "class_id", "e_avg_target_lx", "e_min_target_lx", "uo_target"];
+  function uniformityCheck(options) {
+    var o;
+    if (arguments.length > 1 || (arguments.length === 1 && (options === null || typeof options !== "object" || Array.isArray(options)))) {
+      o = {};
+      for (var ai = 0; ai < arguments.length && ai < UNIFORMITY_ARG_NAMES.length; ai += 1) {
+        o[UNIFORMITY_ARG_NAMES[ai]] = arguments[ai];
+      }
+    } else {
+      o = options || {};
+    }
+    var grid = o.grid;
+    if (typeof grid === "string") { grid = parseGrid(grid); }
+    var rows = (grid || []).map(function (r) { return r.map(Number); });
+    if (!rows.length || !rows.every(function (r) { return r.length > 0; })) {
+      throw new Error("Give at least one row of illuminance values.");
+    }
+    var width = rows[0].length;
+    if (rows.some(function (r) { return r.length !== width; })) {
+      throw new Error("Every grid row must have the same number of values.");
+    }
+    var n = rows.length * width;
+    if (n < 2) { throw new Error("Give at least two points."); }
+    if (n > UNIFORMITY_MAX_POINTS) {
+      throw new Error("At most " + UNIFORMITY_MAX_POINTS + " points are supported, got " + n + ".");
+    }
+    var flat = [];
+    rows.forEach(function (r) {
+      r.forEach(function (v) {
+        if (!isFinite(v) || v < 0) {
+          throw new Error("Illuminance values must be zero or positive numbers, got " + pyRepr(v) + ".");
+        }
+        flat.push(v);
+      });
+    });
+    var sum = 0, eMin = flat[0], eMax = flat[0];
+    flat.forEach(function (v) { sum += v; if (v < eMin) { eMin = v; } if (v > eMax) { eMax = v; } });
+    var eAvg = sum / n;
+    if (eAvg <= 0) { throw new Error("All values are zero; enter the illuminance at each point."); }
+    var uo = eMin / eAvg;
+    var lowRow = 0, lowCol = 0, i, j;
+    outer:
+    for (i = 0; i < rows.length; i += 1) {
+      for (j = 0; j < width; j += 1) {
+        if (rows[i][j] === eMin) { lowRow = i + 1; lowCol = j + 1; break outer; }
+      }
+    }
+    var rowStats = rows.map(function (r, idx) {
+      var lo = Math.min.apply(null, r), hi = Math.max.apply(null, r), s = 0;
+      r.forEach(function (v) { s += v; });
+      return { row: idx + 1, e_min_lx: lo, e_avg_lx: s / r.length, e_max_lx: hi, min_over_max: hi > 0 ? lo / hi : 0.0 };
+    });
+    var eAvgT = isGiven(o.e_avg_target_lx) ? o.e_avg_target_lx : null;
+    var eMinT = isGiven(o.e_min_target_lx) ? o.e_min_target_lx : null;
+    var uoT = isGiven(o.uo_target) ? o.uo_target : null;
+    var classId = null;
+    var noteClass = null;
+    if (isGiven(o.class_id) && String(o.class_id) !== "") {
+      var crit = getLightingClass(o.class_id);
+      if (crit.family === "M") {
+        throw new Error("M classes are luminance based; choose a C or P class or enter your own illuminance targets.");
+      }
+      classId = crit.class_id;
+      noteClass = crit.source_note;
+      if (eAvgT === null) { eAvgT = crit.average_illuminance_lx; }
+      if (eMinT === null) { eMinT = crit.minimum_illuminance_lx; }
+      if (uoT === null) { uoT = crit.overall_uniformity_uo; }
+    }
+    [["e_avg_target_lx", eAvgT], ["e_min_target_lx", eMinT], ["uo_target", uoT]].forEach(function (pair) {
+      if (pair[1] !== null && (!isFinite(Number(pair[1])) || Number(pair[1]) <= 0)) {
+        throw new Error(pair[0] + " must be a positive number, got " + pyRepr(pair[1]) + ".");
+      }
+    });
+    if (uoT !== null && Number(uoT) > 1) {
+      throw new Error("uo_target must be at most 1, got " + pyRepr(uoT) + ".");
+    }
+    var checks = [];
+    if (eAvgT !== null) { checks.push({ name: "E_avg", value: eAvg, target: Number(eAvgT), relation: ">=", unit: "lx", pass: eAvg >= Number(eAvgT) }); }
+    if (eMinT !== null) { checks.push({ name: "E_min", value: eMin, target: Number(eMinT), relation: ">=", unit: "lx", pass: eMin >= Number(eMinT) }); }
+    if (uoT !== null) { checks.push({ name: "Uo", value: uo, target: Number(uoT), relation: ">=", unit: "", pass: uo >= Number(uoT) }); }
+    var overall = checks.length ? checks.every(function (c) { return c.pass; }) : null;
+    var notes = [UNIFORMITY_METHOD_NOTE];
+    if (noteClass !== null) { notes.push(noteClass); }
+    if (n < 9) { notes.push("Fewer than 9 points: treat the ratios as a rough indication only."); }
+    if (checks.length) { notes.push("Pass / fail compares the entered points with indicative targets only."); }
+    notes.push("Lighting only: no PV generation, battery or autonomy sizing, no prices.");
+    return {
+      mode: "uniformity_check",
+      rows: rows.length,
+      columns: width,
+      points: n,
+      e_avg_lx: eAvg,
+      e_min_lx: eMin,
+      e_max_lx: eMax,
+      overall_uniformity_uo: uo,
+      min_over_max: eMin / eMax,
+      lowest_point: { row: lowRow, column: lowCol },
+      row_stats: rowStats,
+      lighting_class: classId,
+      checks: checks,
+      all_checks_pass: overall,
+      matching_product_categories: UNIFORMITY_CATEGORY_IDS.map(function (cid) {
+        return { category_id: cid, label: PRODUCT_CATEGORIES[cid].label, url: PRODUCT_CATEGORIES[cid].url, reason: UNIFORMITY_CATEGORY_REASONS[cid] };
+      }),
+      engineering_guides: engineeringGuides("road"),
+      formulas: { e_avg: "E_avg = sum(E_i) / n", uo: "Uo = E_min / E_avg", min_over_max: "E_min / E_max" },
+      notes: notes,
+      preliminary_note: PRELIMINARY_LABEL
+    };
+  }
+
+  var VERSION = "2.2.0";
 
   return {
     VERSION: VERSION,
@@ -1829,6 +1965,8 @@
     pole_count: poleCount,
     dimming_energy: dimmingEnergy,
     dimming_preset: dimmingPreset,
+    uniformity_check: uniformityCheck,
+    parse_grid: parseGrid,
     DIMMING_PRESETS: DIMMING_PRESETS,
     P_CLASSES: P_CLASSES,
     encode_share_state: encodeShareState,

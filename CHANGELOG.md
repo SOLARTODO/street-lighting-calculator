@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] — 2026-12-10
+
+### Added
+- **Uniformity quick check** from a rectangular grid of illuminance values (lux): E_avg, E_min, E_max,
+  Uo = E_min / E_avg, E_min / E_max, per-row ratios and the lowest point; optional PASS / FAIL against an
+  indicative C or P class or your own E_avg, E_min and Uo targets. Web tab, Python `uniformity_check` /
+  `parse_grid`, CLI `uniformity`, JavaScript `SLC.uniformity_check`; result cards link SOLARTODO lighting pages and guides.
+- Share links now also store text areas (the grid).
+- Tests: `tests/test_uniformity.py`, `tests/js/test_uniformity.js`, `tests/js/test_ui_uniformity.js`.
+
 ## [2.1.1] — 2026-12-09 — clean baseline
 
 This release starts a fresh, single-commit history for the repository. Earlier
