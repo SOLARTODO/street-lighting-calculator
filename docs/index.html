@@ -28,7 +28,7 @@
     "applicationCategory": "EngineeringApplication",
     "applicationSubCategory": "Outdoor lighting design",
     "operatingSystem": "Web browser",
-    "softwareVersion": "2.2.0",
+    "softwareVersion": "2.3.0",
     "dateModified": "2026-12-09",
     "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
@@ -278,7 +278,7 @@ footer a { color: var(--gold); }
       <img class="logo" src="logo.png" width="64" height="64" alt="SOLARTODO logo">
       <div>
         <h1>Street Lighting Calculator</h1>
-        <p class="tag">Lighting class, illuminance (lux), pole spacing, high-mast layout dimming energy and uniformity check · <span id="app-version">v2.2.0</span></p>
+        <p class="tag">Lighting class, illuminance (lux), pole spacing, high-mast layout dimming energy, uniformity check and night hours · <span id="app-version">v2.3.0</span></p>
       </div>
     </div>
   </header>
@@ -298,6 +298,7 @@ footer a { color: var(--gold); }
       <button type="button" role="tab" id="tab-courtyard" aria-controls="panel-courtyard" aria-selected="false">Courtyard / pathway</button>
       <button type="button" role="tab" id="tab-dimming" aria-controls="panel-dimming" aria-selected="false">Dimming energy</button>
       <button type="button" role="tab" id="tab-uniformity" aria-controls="panel-uniformity" aria-selected="false">Uniformity check</button>
+      <button type="button" role="tab" id="tab-nighthours" aria-controls="panel-nighthours" aria-selected="false">Night hours</button>
     </div>
     <div class="share-bar" id="preset-bar">
       <label class="unit-switch">Road-type preset
@@ -576,6 +577,33 @@ footer a { color: var(--gold); }
       <div class="result" id="out-uniformity" hidden></div>
     </section>
 
+    <section class="panel" id="panel-nighthours" role="tabpanel" aria-labelledby="tab-nighthours" hidden>
+      <h2>Dusk-to-dawn operating hours by latitude and month</h2>
+      <p class="note">Enter the site latitude to get the hours per night between dusk and dawn for each month, plus the annual mean. Use the result as "operating hours per night" in the Dimming energy tab. Astronomical estimate only: no weather, terrain or time zone; real switching follows your photocell or controller set-point.</p>
+      <div class="grid">
+        <label>Latitude (degrees, north positive, -66 to 66)<input id="nh-lat" type="number" value="40" min="-66" max="66" step="0.1"></label>
+        <label>Lights switch at
+          <select id="nh-thr">
+            <option value="sunset" selected>Sunset / sunrise</option>
+            <option value="civil">Civil twilight (-6 deg)</option>
+            <option value="nautical">Nautical twilight (-12 deg)</option>
+          </select>
+        </label>
+        <label>Highlight month (optional)
+          <select id="nh-month">
+            <option value="" selected>Annual mean</option>
+            <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+            <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+            <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+            <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions"><button type="button" class="primary" id="btn-nighthours">Calculate night hours</button>
+        <button type="button" id="btn-nh-to-dimming">Use in Dimming energy tab</button></div>
+      <div class="result" id="out-nighthours" hidden></div>
+    </section>
+
     <section class="how" id="how-it-works">
       <h2>How it works, formulas and limitations</h2>
       <p>This page runs entirely in your browser. The calculation engine is the same method set as the companion Python package <code>street_lighting_calculator</code>.</p>
@@ -640,7 +668,7 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
   </main>
   <footer>
     <div class="foot-inner">
-      <p>Version 2.2.0 · Open-source (MIT) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a> · Source, tests and Python package: <a href="https://github.com/SOLARTODO/street-lighting-calculator">GitHub</a> · <a href="https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md">Changelog</a></p>
+      <p>Version 2.3.0 · Open-source (MIT) by <a href="https://www.solartodo.com">SOLARTODO LIMITED</a> · Source, tests and Python package: <a href="https://github.com/SOLARTODO/street-lighting-calculator">GitHub</a> · <a href="https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md">Changelog</a></p>
       <p>Related: <a href="https://solartodo.com/products/smart-streetlight">smart street lights</a> · <a href="https://solartodo.com/products/solar-streetlight">solar street lights</a> · <a href="https://mall.solartodo.com/c/led-street-light-head">LED street light heads</a> · <a href="https://mall.solartodo.com/c/solar-courtyard-light">courtyard lights</a> · <a href="https://mall.solartodo.com/p/pole-high-mast">high-mast pole</a> · <a href="https://solartodo.com/guides/smart-streetlight-engineering-guide">smart streetlight engineering guide</a></p>
     </div>
   </footer>
@@ -838,7 +866,8 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
     "tab-height": "panel-height",
     "tab-courtyard": "panel-courtyard",
     "tab-dimming": "panel-dimming",
-    "tab-uniformity": "panel-uniformity"
+    "tab-uniformity": "panel-uniformity",
+    "tab-nighthours": "panel-nighthours"
   };
   function activate(tabId) {
     var t;
@@ -1250,6 +1279,46 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
       document.getElementById("out-uniformity").insertAdjacentHTML("beforeend", html);
     });
   });
+  /* Night hours (v2.3.0): dusk-to-dawn hours by latitude and month, lighting only. */
+  var lastNightHours = null;
+  document.getElementById("btn-nighthours").addEventListener("click", function () {
+    lastNightHours = null;
+    catchRun("out-nighthours", function () {
+      var mo = str("nh-month");
+      var r = SLC.night_hours({ latitude_deg: document.getElementById("nh-lat").value, threshold: str("nh-thr"), month: mo === "" ? null : mo });
+      var rows = [];
+      rows.push(["Latitude / switching", fmt(r.latitude_deg, 1) + " deg, " + r.threshold_label]);
+      var q;
+      for (q = 0; q < r.months.length; q += 1) {
+        rows.push([r.months[q].name + " (" + r.months[q].days + " nights)", fmt(r.months[q].night_hours, 2) + " h per night"]);
+      }
+      rows.push(["Annual mean per night", fmt(r.annual_mean_night_hours, 2) + " h"]);
+      rows.push(["Longest / shortest month", r.longest_month.name + " " + fmt(r.longest_month.night_hours, 2) + " h / " + r.shortest_month.name + " " + fmt(r.shortest_month.night_hours, 2) + " h"]);
+      rows.push(["Suggested hours per night for the dimming estimate", fmt(r.suggested_dimming_night_hours, 2) + " h"]);
+      rows.push(["Formula", r.formulas.night]);
+      rows.push(["Notes", r.notes.join(" ")]);
+      rows.push(["Note", r.preliminary_note]);
+      show("out-nighthours", rows);
+      var html = '<div class="products"><h3>Matching SOLARTODO lighting pages</h3><ul>';
+      var k;
+      for (k = 0; k < r.matching_product_categories.length; k += 1) {
+        var m = r.matching_product_categories[k];
+        html += '<li><a href="' + escapeHtml(m.url) + '" target="_blank" rel="noopener">' +
+          escapeHtml(m.label) + '</a> <span class="why">— ' + escapeHtml(m.reason) + '</span></li>';
+      }
+      html += '</ul></div>';
+      html += guidesAndExamplesHtml(r.engineering_guides, []);
+      document.getElementById("out-nighthours").insertAdjacentHTML("beforeend", html);
+      lastNightHours = r;
+    });
+  });
+  document.getElementById("btn-nh-to-dimming").addEventListener("click", function () {
+    document.getElementById("btn-nighthours").click();
+    if (!lastNightHours) { return; }
+    document.getElementById("dm-night").value = String(lastNightHours.suggested_dimming_night_hours);
+    document.getElementById("tab-dimming").click();
+    document.getElementById("preset-status").textContent = "Dimming energy: operating hours per night set to " + fmt(lastNightHours.suggested_dimming_night_hours, 2) + " h. " + SLC.PRELIMINARY_LABEL;
+  });
   /* Road-type presets (v1.4.0): fill typical inputs of every panel in the unit shown. */
   function setField(id, quantity, metricValue) {
     var el = document.getElementById(id);
@@ -1314,7 +1383,8 @@ saving = 100 * (E_full - E_dim) / E_full   (%)</pre>
     layout: "btn-layout", mast: "btn-mast", height: "btn-height",
     courtyard: "btn-courtyard",
     dimming: "btn-dimming",
-    uniformity: "btn-uniformity"
+    uniformity: "btn-uniformity",
+    nighthours: "btn-nighthours"
   };
   function activeTabKey() {
     var sel = document.querySelector('.tabs button[aria-selected="true"]');

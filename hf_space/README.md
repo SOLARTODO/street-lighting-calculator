@@ -1,5 +1,5 @@
 ---
-title: Street Lighting Calculator v2.2.0
+title: Street Lighting Calculator v2.3.0
 emoji: 💡
 colorFrom: yellow
 colorTo: green
@@ -27,7 +27,7 @@ Open-source **street lighting calculator** and **area lighting calculator** for 
 
 This Hugging Face Space is a **static web app**. It runs entirely in the browser (no Python runtime). Open `index.html`. The same methods are implemented in the companion Python package `street_lighting_calculator`, with full source, tests and CLI on GitHub: [SOLARTODO/street-lighting-calculator](https://github.com/SOLARTODO/street-lighting-calculator).
 
-Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 2.2.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
+Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 2.3.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
 
 ## Space card
 
@@ -59,6 +59,7 @@ This tool is intended for engineers, municipal designers, students, and for AI /
 | Shareable link | One click copies a URL that restores all inputs and the active calculator |
 | Courtyard / pathway | Spacing for low-height P-class luminaires on paths and courtyards, S/H-capped recommended spacing and pole count for a path length |
 | Dimming energy | Annual luminaire kWh under a dimming schedule (presets, custom blocks, motion sensing) and % saving versus no dimming — luminaires only, no PV or battery sizing, no prices |
+| Night hours | Dusk-to-dawn hours per night by latitude and month (sunset, civil or nautical twilight), annual mean, one-click hand-off to the dimming estimate |
 | Uniformity check | Uo = E_min / E_avg, E_min / E_max and per-row ratios from a grid of lux values, with optional PASS / FAIL against indicative C / P class values or your targets |
 
 ## Matching product categories (new in 1.1.0)
@@ -106,7 +107,27 @@ Python: `engineering_guides(application)` and `example_products(application, mou
 
 **Preliminary selection reference only; construction must follow project-issued construction drawings.**
 
-## Uniformity quick check (new in 2.2.0)
+## Night hours by latitude and month (new in 2.3.0)
+
+The **Night hours** tab (CLI `nighthours`, Python `night_hours`, JavaScript `SLC.night_hours`) estimates the hours per
+night between dusk and dawn for each month at a given latitude (-66 to 66), for lights that switch at sunset / sunrise,
+civil twilight (-6 deg) or nautical twilight (-12 deg), plus the annual mean and the longest and shortest months. One click
+copies the suggested hours into the Dimming energy tab. It is an astronomical estimate for the 15th of each month; weather,
+terrain and the controller set-point are not included.
+
+```
+python -m street_lighting_calculator nighthours --latitude 40 --threshold civil --month 12
+```
+
+```python
+from street_lighting_calculator import night_hours
+r = night_hours(40)
+r["annual_mean_night_hours"]   # 11.84
+```
+
+Lighting only: no PV generation or battery sizing, no prices.
+
+## Uniformity quick check (2.2.0)
 
 The **Uniformity check** tab (CLI `uniformity`, Python `uniformity_check`, JavaScript `SLC.uniformity_check`) takes the
 horizontal illuminance in lux at the points of a small rectangular grid (from a photometric program, a manufacturer file

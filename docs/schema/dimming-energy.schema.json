@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/SOLARTODO/street-lighting-calculator/blob/main/docs/schema/dimming-energy.schema.json",
   "title": "dimming_energy result",
-  "description": "Output of street_lighting_calculator.dimming_energy (Python), SLC.dimming_energy (JavaScript) and the `dimming` CLI command, version 2.2.0. Annual luminaire energy under a dimming schedule versus no dimming. Luminaire energy only: no PV generation, battery or autonomy sizing, no prices. Preliminary selection reference only; construction must follow project-issued construction drawings.",
+  "description": "Output of street_lighting_calculator.dimming_energy (Python), SLC.dimming_energy (JavaScript) and the `dimming` CLI command, version 2.3.0. Annual luminaire energy under a dimming schedule versus no dimming. Luminaire energy only: no PV generation, battery or autonomy sizing, no prices. Preliminary selection reference only; construction must follow project-issued construction drawings.",
   "type": "object",
   "additionalProperties": false,
   "properties": {

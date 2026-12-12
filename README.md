@@ -1,6 +1,6 @@
 # Street Lighting Calculator
 
-[![Version](https://img.shields.io/badge/version-2.2.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-street--lighting--calculator-yellow)](https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator)
 
@@ -81,7 +81,27 @@ Python: `engineering_guides(application)` and `example_products(application, mou
 
 **Preliminary selection reference only; construction must follow project-issued construction drawings.**
 
-## Uniformity quick check (new in 2.2.0)
+## Night hours by latitude and month (new in 2.3.0)
+
+The **Night hours** tab (CLI `nighthours`, Python `night_hours`, JavaScript `SLC.night_hours`) estimates the hours per
+night between dusk and dawn for each month at a given latitude (-66 to 66), for lights that switch at sunset / sunrise,
+civil twilight (-6 deg) or nautical twilight (-12 deg), plus the annual mean and the longest and shortest months. One click
+copies the suggested hours into the Dimming energy tab. It is an astronomical estimate for the 15th of each month; weather,
+terrain and the controller set-point are not included.
+
+```
+python -m street_lighting_calculator nighthours --latitude 40 --threshold civil --month 12
+```
+
+```python
+from street_lighting_calculator import night_hours
+r = night_hours(40)
+r["annual_mean_night_hours"]   # 11.84
+```
+
+Lighting only: no PV generation or battery sizing, no prices.
+
+## Uniformity quick check (2.2.0)
 
 The **Uniformity check** tab (CLI `uniformity`, Python `uniformity_check`, JavaScript `SLC.uniformity_check`) takes the
 horizontal illuminance in lux at the points of a small rectangular grid (from a photometric program, a manufacturer file
@@ -400,6 +420,8 @@ node tests/js/test_units.js
 node tests/js/test_dimming.js
 node tests/js/test_uniformity.js
 node tests/js/test_ui_uniformity.js
+node tests/js/test_nighthours.js
+node tests/js/test_ui_nighthours.js
 node tests/js/test_ui_dimming.js   # UI tests need jsdom (npm i jsdom)
 ```
 
@@ -439,6 +461,7 @@ street lighting calculator, road lighting calculator, pole spacing calculator, a
 - [docs/schema/](docs/schema/) — JSON Schema for machine-readable outputs
 - [CITATION.cff](CITATION.cff) — citation metadata
 - `street_lighting_calculator/uniformity.py` — uniformity quick check from a point grid (v2.2.0)
+- `street_lighting_calculator/nighthours.py` — dusk-to-dawn hours by latitude and month (v2.3.0)
 - `street_lighting_calculator/dimming.py` — dimming-profile energy estimate for the luminaires (v2.1.0)
 - `street_lighting_calculator/courtyard.py` — courtyard and pathway spacing mode (v1.6.0)
 - `street_lighting_calculator/plan.py` — SVG pole-layout plan view (v1.5.0)

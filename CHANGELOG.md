@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] — 2026-12-11
+
+### Added
+- **Night hours by latitude and month**: dusk-to-dawn operating hours per night for each month (sunset, civil or nautical
+  twilight switching), annual mean, longest / shortest month and a suggested value for the dimming estimate. Web tab with a
+  one-click "Use in Dimming energy tab" button, Python `night_hours`, CLI `nighthours`, JavaScript `SLC.night_hours`;
+  result cards link SOLARTODO lighting pages and guides. Lighting only; no PV or battery sizing.
+- Tests: `tests/test_nighthours.py`, `tests/js/test_nighthours.js`, `tests/js/test_ui_nighthours.js`.
+
 ## [2.2.0] — 2026-12-10
 
 ### Added

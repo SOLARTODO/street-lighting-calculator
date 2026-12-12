@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "street-lighting-calculator"
-version = "2.2.0"
+version = "2.3.0"
 description = "Open-source street and area lighting calculator: lighting class selection, average illuminance (lux), pole spacing, high-mast layout, dimming-profile luminaire energy and matching product categories."
 readme = "README.md"
 license = { text = "MIT" }

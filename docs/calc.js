@@ -1919,7 +1919,103 @@
     };
   }
 
-  var VERSION = "2.2.0";
+  /* ---- Dusk-to-dawn operating hours by latitude and month (v2.3.0, mirrors street_lighting_calculator/nighthours.py) ---- */
+  var NH_THRESHOLDS = { sunset: -0.833, civil: -6.0, nautical: -12.0 };
+  var NH_THRESHOLD_LABELS = {
+    sunset: "Sunset / sunrise (sun centre 0.833 deg below the horizon)",
+    civil: "Civil twilight (sun 6 deg below the horizon)",
+    nautical: "Nautical twilight (sun 12 deg below the horizon)"
+  };
+  var NH_MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var NH_MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  var NH_CATEGORY_IDS = ["smart-streetlight", "led-street-light-head"];
+  var NH_CATEGORY_REASONS = {
+    "smart-streetlight": "Smart street lights with dimming control for roads and pathways.",
+    "led-street-light-head": "Engineering LED street light heads for roads and pathways."
+  };
+  var NH_METHOD_NOTE = "Astronomical estimate for the 15th of each month: no weather, terrain, buildings or time-zone offsets. " +
+    "Real switching follows the photocell or controller set-point.";
+
+  function nightLength(latDeg, monthIndex, h0Deg) {
+    var n = 15, i;
+    for (i = 0; i < monthIndex; i += 1) { n += NH_MONTH_DAYS[i]; }
+    var delta = (23.44 * Math.PI / 180) * Math.sin(2.0 * Math.PI * (284 + n) / 365.0);
+    var phi = latDeg * Math.PI / 180;
+    var c = (Math.sin(h0Deg * Math.PI / 180) - Math.sin(phi) * Math.sin(delta)) / (Math.cos(phi) * Math.cos(delta));
+    if (c >= 1.0) { return 24.0; }
+    if (c <= -1.0) { return 0.0; }
+    var day = 2.0 * (Math.acos(c) * 180 / Math.PI) / 15.0;
+    return 24.0 - day;
+  }
+
+  function nightHours(latitudeDeg, threshold, month) {
+    if (latitudeDeg !== null && typeof latitudeDeg === "object") {
+      var o = latitudeDeg;
+      latitudeDeg = o.latitude_deg; threshold = o.threshold; month = o.month;
+    }
+    if (threshold === undefined || threshold === null || threshold === "") { threshold = "sunset"; }
+    var lat = (latitudeDeg === null || latitudeDeg === undefined || latitudeDeg === "") ? NaN : Number(latitudeDeg);
+    if (!isFinite(lat)) { throw new Error("latitude_deg must be a number, got " + pyRepr(latitudeDeg) + "."); }
+    if (Math.abs(lat) > 66.0) {
+      throw new Error("latitude_deg must be between -66 and 66 (polar regions are not covered), got " + pyRepr(latitudeDeg) + ".");
+    }
+    var key = String(threshold).trim().toLowerCase().replace(/[ -]/g, "_");
+    if (!NH_THRESHOLDS.hasOwnProperty(key)) {
+      throw new Error("threshold must be one of: sunset, civil, nautical. Got " + pyRepr(threshold) + ".");
+    }
+    var mo = null;
+    if (month !== undefined && month !== null && month !== "") {
+      var mn = Number(month);
+      if (typeof month === "boolean" || !isFinite(mn) || Math.floor(mn) !== mn || mn < 1 || mn > 12) {
+        throw new Error("month must be a whole number from 1 to 12, got " + pyRepr(month) + ".");
+      }
+      mo = mn;
+    }
+    var h0 = NH_THRESHOLDS[key], months = [], total = 0, i;
+    for (i = 0; i < 12; i += 1) {
+      var t = nightLength(lat, i, h0);
+      total += t * NH_MONTH_DAYS[i];
+      months.push({ month: i + 1, name: NH_MONTH_NAMES[i], days: NH_MONTH_DAYS[i], night_hours: pyRound(t, 3) });
+    }
+    var mean = total / 365.0;
+    var longest = months[0], shortest = months[0];
+    months.forEach(function (m) {
+      if (m.night_hours > longest.night_hours) { longest = m; }
+      if (m.night_hours < shortest.night_hours) { shortest = m; }
+    });
+    var selected = mo ? months[mo - 1] : null;
+    return {
+      mode: "night_hours",
+      latitude_deg: lat,
+      threshold: key,
+      threshold_label: NH_THRESHOLD_LABELS[key],
+      sun_elevation_deg: h0,
+      months: months,
+      annual_mean_night_hours: pyRound(mean, 3),
+      annual_night_hours_total: pyRound(total, 1),
+      longest_month: { name: longest.name, night_hours: longest.night_hours },
+      shortest_month: { name: shortest.name, night_hours: shortest.night_hours },
+      selected_month: selected,
+      suggested_dimming_night_hours: pyRound(selected ? selected.night_hours : mean, 2),
+      matching_product_categories: NH_CATEGORY_IDS.map(function (cid) {
+        return { category_id: cid, label: PRODUCT_CATEGORIES[cid].label, url: PRODUCT_CATEGORIES[cid].url, reason: NH_CATEGORY_REASONS[cid] };
+      }),
+      engineering_guides: engineeringGuides("road"),
+      formulas: {
+        declination: "delta = 23.44 deg * sin(360 deg * (284 + N) / 365)",
+        hour_angle: "cos(w0) = (sin(h0) - sin(phi) sin(delta)) / (cos(phi) cos(delta))",
+        night: "T = 24 - 2 * w0 / 15 deg per hour"
+      },
+      notes: [
+        NH_METHOD_NOTE,
+        "Use the annual mean or one month as 'operating hours per night' in the dimming estimate.",
+        "Lighting only: no PV generation, battery or autonomy sizing, no prices."
+      ],
+      preliminary_note: PRELIMINARY_LABEL
+    };
+  }
+
+  var VERSION = "2.3.0";
 
   return {
     VERSION: VERSION,
@@ -1966,6 +2062,7 @@
     dimming_energy: dimmingEnergy,
     dimming_preset: dimmingPreset,
     uniformity_check: uniformityCheck,
+    night_hours: nightHours,
     parse_grid: parseGrid,
     DIMMING_PRESETS: DIMMING_PRESETS,
     P_CLASSES: P_CLASSES,

@@ -24,6 +24,7 @@ from . import (
 from .presets import PRESET_IDS, get_preset, list_presets, preset_plan
 from .courtyard import P_CLASSES, courtyard_pathway_spacing
 from .dimming import DIMMING_PRESETS, dimming_energy
+from .nighthours import night_hours
 from .uniformity import parse_grid, uniformity_check
 from .export import FORMATS, export_text
 from .labels import PRELIMINARY_LABEL
@@ -169,6 +170,15 @@ def _build_parser() -> argparse.ArgumentParser:
     p_uni.add_argument("--target-e-avg", type=float, default=None, help="Your target average illuminance (lx).")
     p_uni.add_argument("--target-e-min", type=float, default=None, help="Your target minimum illuminance (lx).")
     p_uni.add_argument("--target-uo", type=float, default=None, help="Your target overall uniformity Uo (0-1).")
+
+    p_nh = sub.add_parser(
+        "nighthours",
+        help="Dusk-to-dawn operating hours per night by latitude and month (astronomical estimate; feeds the dimming estimate).",
+    )
+    p_nh.add_argument("--latitude", type=float, required=True, help="Latitude in degrees, north positive (-66 to 66).")
+    p_nh.add_argument("--threshold", default="sunset", choices=["sunset", "civil", "nautical"],
+                      help="Sun elevation at which the lights switch (default sunset).")
+    p_nh.add_argument("--month", type=int, default=None, help="Optional month 1-12 to highlight and suggest for the dimming estimate.")
 
     p_dim = sub.add_parser(
         "dimming",
@@ -361,6 +371,8 @@ def main(argv: list[str] | None = None) -> int:
                     emission_factor_kg_per_kwh=args.emission_factor,
                 )
             )
+        elif args.cmd == "nighthours":
+            _print(night_hours(args.latitude, args.threshold, args.month))
         elif args.cmd == "uniformity":
             if bool(args.grid) == bool(args.file):
                 raise ValueError("Give exactly one of --grid or --file.")

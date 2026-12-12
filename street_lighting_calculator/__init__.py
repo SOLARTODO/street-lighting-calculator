@@ -3,7 +3,7 @@
 Open-source helpers for lighting class lookup (EN 13201 / CIE 115 style),
 average illuminance by the lumen method, pole spacing, layout checks,
 high-mast area counts, mounting-height suggestions, a dimming-profile
-energy estimate for the luminaires only, and links to the
+energy estimate for the luminaires only, dusk-to-dawn hours by latitude and month, and links to the
 matching SOLARTODO product category pages.
 
 Results are for education and preliminary design. They do not replace a
@@ -60,12 +60,13 @@ from .mounting import (
 from .plan import layout_plan_svg, plan_poles
 from .courtyard import P_CLASSES, courtyard_pathway_spacing, pole_count
 from .dimming import DIMMING_PRESETS, dimming_energy, dimming_preset
+from .nighthours import night_hours
 from .uniformity import parse_grid, uniformity_check
 from .presets import PRESET_IDS, get_preset, list_presets, preset_plan
 from .export import export_text, to_csv, to_json
 from .units import add_imperial, from_metric, to_metric, unit_label
 
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 __all__ = [
     "DEFAULT_Q0",
     "LIGHTING_CLASSES",
@@ -121,6 +122,7 @@ __all__ = [
     "dimming_preset",
     "parse_grid",
     "uniformity_check",
+    "night_hours",
     "to_csv",
     "to_json",
 ]
