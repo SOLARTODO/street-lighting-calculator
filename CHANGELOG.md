@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] — 2026-12-21
+
+### Added
+- **Interface languages**: a Language selector switches the web app between English (default), Spanish, French,
+  Arabic (right-to-left layout), Portuguese, Russian, Korean and Japanese. Tabs, inputs, notes, results, product
+  and guide headings and the preliminary label are shown in the chosen language; the calculation engine, the
+  CSV / JSON export and the shareable-link format stay language-neutral, so exported files and links are the same
+  in every language. The language can also be set with `?lang=es` (or fr, ar, pt, ru, ko, ja) in the page URL and
+  is remembered in the browser. File `docs/i18n.js`.
+- Tests: `tests/js/test_ui_i18n.js`.
+
 ## [2.3.0] — 2026-12-11
 
 ### Added

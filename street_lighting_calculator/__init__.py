@@ -66,7 +66,7 @@ from .presets import PRESET_IDS, get_preset, list_presets, preset_plan
 from .export import export_text, to_csv, to_json
 from .units import add_imperial, from_metric, to_metric, unit_label
 
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 __all__ = [
     "DEFAULT_Q0",
     "LIGHTING_CLASSES",

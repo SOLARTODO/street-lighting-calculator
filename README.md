@@ -1,6 +1,6 @@
 # Street Lighting Calculator
 
-[![Version](https://img.shields.io/badge/version-2.3.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.4.0-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97%20Space-street--lighting--calculator-yellow)](https://huggingface.co/spaces/SOLARTODO/street-lighting-calculator)
 
@@ -80,6 +80,16 @@ Under each result the web app links the SOLARTODO engineering guides for the app
 Python: `engineering_guides(application)` and `example_products(application, mounting_height_m=None)`; both are also included in `suggest_product_categories()` results. Every link was checked for HTTP 200 (`python tools/check_links.py`). Navigation only: no prices, no solar-panel or battery sizing.
 
 **Preliminary selection reference only; construction must follow project-issued construction drawings.**
+
+## Interface languages (new in 2.4.0)
+
+The web app can be shown in English (default), Spanish, French, Arabic (right-to-left), Portuguese, Russian,
+Korean or Japanese. Pick a language in the **Language** selector above the calculators, or open the page with
+`?lang=es` (`fr`, `ar`, `pt`, `ru`, `ko`, `ja`). The choice is remembered in your browser. The interface text,
+results and the preliminary label are translated; the calculation engine, the CSV / JSON export and the
+shareable-link format stay the same in every language, so a saved result or a shared link opens identically
+for a colleague using another language. Translations cover the interface only; linked SOLARTODO pages stay in
+their published language.
 
 ## Night hours by latitude and month (new in 2.3.0)
 

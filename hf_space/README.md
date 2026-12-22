@@ -1,5 +1,5 @@
 ---
-title: Street Lighting Calculator v2.3.0
+title: Street Lighting Calculator v2.4.0
 emoji: 💡
 colorFrom: yellow
 colorTo: green
@@ -27,7 +27,7 @@ Open-source **street lighting calculator** and **area lighting calculator** for 
 
 This Hugging Face Space is a **static web app**. It runs entirely in the browser (no Python runtime). Open `index.html`. The same methods are implemented in the companion Python package `street_lighting_calculator`, with full source, tests and CLI on GitHub: [SOLARTODO/street-lighting-calculator](https://github.com/SOLARTODO/street-lighting-calculator).
 
-Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 2.3.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
+Published by [SOLARTODO LIMITED](https://www.solartodo.com). **Version 2.4.0** — see the [changelog](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/ROADMAP.md).
 
 ## Space card
 
@@ -60,6 +60,7 @@ This tool is intended for engineers, municipal designers, students, and for AI /
 | Courtyard / pathway | Spacing for low-height P-class luminaires on paths and courtyards, S/H-capped recommended spacing and pole count for a path length |
 | Dimming energy | Annual luminaire kWh under a dimming schedule (presets, custom blocks, motion sensing) and % saving versus no dimming — luminaires only, no PV or battery sizing, no prices |
 | Night hours | Dusk-to-dawn hours per night by latitude and month (sunset, civil or nautical twilight), annual mean, one-click hand-off to the dimming estimate |
+| Interface languages | Web app in English, Spanish, French, Arabic (right-to-left), Portuguese, Russian, Korean or Japanese (Language selector or `?lang=`) |
 | Uniformity check | Uo = E_min / E_avg, E_min / E_max and per-row ratios from a grid of lux values, with optional PASS / FAIL against indicative C / P class values or your targets |
 
 ## Matching product categories (new in 1.1.0)
@@ -106,6 +107,16 @@ Under each result the web app links the SOLARTODO engineering guides for the app
 Python: `engineering_guides(application)` and `example_products(application, mounting_height_m=None)`; both are also included in `suggest_product_categories()` results. Every link was checked for HTTP 200 (`python tools/check_links.py`). Navigation only: no prices, no solar-panel or battery sizing.
 
 **Preliminary selection reference only; construction must follow project-issued construction drawings.**
+
+## Interface languages (new in 2.4.0)
+
+The web app can be shown in English (default), Spanish, French, Arabic (right-to-left), Portuguese, Russian,
+Korean or Japanese. Pick a language in the **Language** selector above the calculators, or open the page with
+`?lang=es` (`fr`, `ar`, `pt`, `ru`, `ko`, `ja`). The choice is remembered in your browser. The interface text,
+results and the preliminary label are translated; the calculation engine, the CSV / JSON export and the
+shareable-link format stay the same in every language, so a saved result or a shared link opens identically
+for a colleague using another language. Translations cover the interface only; linked SOLARTODO pages stay in
+their published language.
 
 ## Night hours by latitude and month (new in 2.3.0)
 
