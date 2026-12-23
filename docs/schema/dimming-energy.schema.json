@@ -279,7 +279,7 @@
           },
           "url": {
             "type": "string",
-            "pattern": "^https://(mall\\.)?solartodo\\.com/"
+            "pattern": "^https://solartodo\\.com/"
           },
           "reason": {
             "type": "string"
@@ -306,7 +306,7 @@
           },
           "url": {
             "type": "string",
-            "pattern": "^https://(mall\\.)?solartodo\\.com/"
+            "pattern": "^https://solartodo\\.com/"
           }
         }
       }

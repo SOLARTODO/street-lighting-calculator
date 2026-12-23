@@ -36,8 +36,8 @@ ok(/3285 kWh\s+\(25\.0 %\)/.test(out()), "saving 25 %");
 ok(!/CO2e/.test(out()), "no emission figure without a user factor");
 var hrefs = Array.prototype.map.call(d.querySelectorAll("#out-dimming a"), function (a) { return a.getAttribute("href"); });
 ok(hrefs.indexOf("https://solartodo.com/products/smart-streetlight") >= 0, "solartodo lighting page link");
-ok(hrefs.indexOf("https://mall.solartodo.com/c/led-street-light-head") >= 0, "mall engineering lighting category link");
-ok(hrefs.every(function (u) { return /^https:\/\/(mall\.)?solartodo\.com\//.test(u); }), "solartodo links only");
+ok(hrefs.indexOf("https://solartodo.com/catalog/smart-streetlight") >= 0, "engineering lighting category link");
+ok(hrefs.every(function (u) { return /^https:\/\/solartodo\.com\//.test(u); }), "solartodo links only");
 ok(/Preliminary selection reference only; construction must follow project-issued construction drawings\./.test(out()), "disclaimer");
 ok(!/price|\$|€|USD/i.test(out().replace(/no prices/gi, "")), "no prices or currency");
 // custom blocks with motion sensing and a user emission factor

@@ -64,7 +64,7 @@ def test_m_class_and_bad_targets_rejected():
 def test_links_are_solartodo_only_and_no_prices():
     r = uniformity_check(GRID)
     urls = [m["url"] for m in r["matching_product_categories"]] + [g["url"] for g in r["engineering_guides"]]
-    assert urls and all(u.startswith(("https://solartodo.com/", "https://mall.solartodo.com/")) for u in urls)
+    assert urls and all(u.startswith(("https://solartodo.com/")) for u in urls)
     assert not any("surveillance" in u or "camera" in u for u in urls)
 
 

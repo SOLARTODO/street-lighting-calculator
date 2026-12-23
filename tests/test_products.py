@@ -11,7 +11,7 @@ def ids(result):
 def test_pedestrian_low_height_points_to_courtyard_lights():
     r = suggest_product_categories("pedestrian", 4)
     assert ids(r) == ["courtyard-light", "solar-streetlight"]
-    assert r["matches"][0]["url"] == "https://mall.solartodo.com/c/solar-courtyard-light"
+    assert r["matches"][0]["url"] == "https://solartodo.com/catalog/solar-streetlight"
 
 
 def test_family_letter_is_accepted():
@@ -54,13 +54,13 @@ def test_all_urls_are_solartodo_pages_and_never_forbidden_lines():
     banned = ("residential", "solar-security-camera", "surveillance", "solar-pv", "energy-storage",
               "battery", "mppt", "solar-panel")
     for c in PRODUCT_CATEGORIES.values():
-        assert c["url"].startswith(("https://solartodo.com/", "https://mall.solartodo.com/"))
+        assert c["url"].startswith(("https://solartodo.com/"))
         assert not any(b in c["url"] for b in banned)
 
 
 def test_cli_products(capsys):
     assert main(["products", "area"]) == 0
-    assert "pole-high-mast" in capsys.readouterr().out
+    assert "high-mast-pole" in capsys.readouterr().out
 
 
 def test_nan_is_rejected_as_non_positive():

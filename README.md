@@ -42,17 +42,17 @@ After the class-suggestion, spacing, layout, high-mast and mounting-height resul
 
 | Application / height | Category pages listed |
 | --- | --- |
-| Pedestrian (P class), up to about 5 m | [Courtyard and garden lights](https://mall.solartodo.com/c/solar-courtyard-light), [solar street lights](https://solartodo.com/products/solar-streetlight) |
-| Road or pedestrian, about 6–14 m | [LED street light heads](https://mall.solartodo.com/c/led-street-light-head), [sectional tapered poles](https://mall.solartodo.com/c/sectional-tapered-pole), [smart street lights](https://solartodo.com/products/smart-streetlight), solar street lights (up to 12 m) |
-| Conflict area (C class) | the road set plus [configurable smart poles](https://mall.solartodo.com/c/smart-street-light) |
-| Large area, or about 15 m and higher | [Auto-raising high-mast pole 15–30 m](https://mall.solartodo.com/p/pole-high-mast), [smart street lights](https://solartodo.com/products/smart-streetlight) (includes 15 m sports-venue high-mast smart poles) |
+| Pedestrian (P class), up to about 5 m | [Courtyard and garden lights](https://solartodo.com/catalog/solar-streetlight), [solar street lights](https://solartodo.com/products/solar-streetlight) |
+| Road or pedestrian, about 6–14 m | [LED street light heads](https://solartodo.com/catalog/smart-streetlight), [sectional tapered poles](https://solartodo.com/catalog), [smart street lights](https://solartodo.com/products/smart-streetlight), solar street lights (up to 12 m) |
+| Conflict area (C class) | the road set plus [configurable smart poles](https://solartodo.com/products/smart-streetlight) |
+| Large area, or about 15 m and higher | [Auto-raising high-mast pole 15–30 m](https://solartodo.com/products/high-mast-lights), [smart street lights](https://solartodo.com/products/smart-streetlight) (includes 15 m sports-venue high-mast smart poles) |
 
 This is navigation only. It does not pick a model, quote prices, or size solar panels or batteries. The output is described by the JSON Schema [`docs/schema/product-categories.schema.json`](https://github.com/SOLARTODO/street-lighting-calculator/blob/main/docs/schema/product-categories.schema.json).
 
 ```
 $ street-lighting-calculator products pedestrian --height 4
 {"application": "pedestrian", "mounting_height_m": 4.0,
- "matches": [{"category_id": "courtyard-light", "url": "https://mall.solartodo.com/c/solar-courtyard-light", ...}, ...]}
+ "matches": [{"category_id": "courtyard-light", "url": "https://solartodo.com/catalog/solar-streetlight", ...}, ...]}
 ```
 
 ## Shareable links (new in 1.1.0)
@@ -149,7 +149,7 @@ running costs, and gives an emission figure only when you enter your own grid fa
 | Optional hours from switch-on to midnight (default H/2), nights per year (default 365) | Annual luminaire kWh **with** and **without** dimming, kWh per luminaire |
 | Optional motion sensing (boost %, occupancy % of the dimmed time) and control-node standby power per luminaire (counted 24 h a day in both cases) | Annual saving in kWh and **% saving versus no dimming** |
 | Optional grid emission factor in kg CO2e/kWh (yours; the tool has no built-in factor) | Emissions with / without dimming and avoided, only when the factor is given |
-| — | Links to SOLARTODO [smart street lights](https://solartodo.com/products/smart-streetlight), the mall [LED street light heads](https://mall.solartodo.com/c/led-street-light-head) engineering category and the SOLARTODO engineering guides |
+| — | Links to SOLARTODO [smart street lights](https://solartodo.com/products/smart-streetlight), the [LED street light heads](https://solartodo.com/catalog/smart-streetlight) engineering category and the SOLARTODO engineering guides |
 
 Method (power assumed proportional to the output level):
 
@@ -493,4 +493,14 @@ SOLARTODO LIMITED designs and manufactures smart street lights, solar street lig
 
 - Website: [https://www.solartodo.com](https://www.solartodo.com)
 - Smart street lights: [solartodo.com/products/smart-streetlight](https://solartodo.com/products/smart-streetlight) · Engineering guide: [smart streetlight engineering guide](https://solartodo.com/guides/smart-streetlight-engineering-guide)
-- Engineering product line: [mall.solartodo.com/c/line/engineering](https://mall.solartodo.com/c/line/engineering)
+- Engineering product line: [solartodo.com/catalog](https://solartodo.com/catalog)
+
+## Related open engineering assets
+
+- SOLARTODO open engineering datasets (CC-BY-4.0), Zenodo concept DOI (all versions): [10.5281/zenodo.25033650](https://doi.org/10.5281/zenodo.25033650)
+- GitHub datasets: [SOLARTODO/solartodo-open-engineering-datasets](https://github.com/SOLARTODO/solartodo-open-engineering-datasets) · Hugging Face: [SOLARTODO/solartodo-engineering-datasets](https://huggingface.co/datasets/SOLARTODO/solartodo-engineering-datasets) · [SOLARTODO/solartodo-product-specs-97](https://huggingface.co/datasets/SOLARTODO/solartodo-product-specs-97)
+- Codeberg: [codeberg.org/solartodo](https://codeberg.org/solartodo) · Organisation overview: [github.com/SOLARTODO](https://github.com/SOLARTODO)
+
+## Contact
+
+SOLARTODO LIMITED · Contact page: [https://solartodo.com/contact](https://solartodo.com/contact) · Phone: +1 737-395-2103 · Email: cinn@solartodo.com

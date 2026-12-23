@@ -23,7 +23,7 @@ ok(/Annual mean per night11\.\d\d h/.test(out()), "annual mean: " + out());
 ok(/Dec \(31 nights\)14\.\d\d h per night/.test(out()), "December row");
 ok(/Preliminary selection reference only; construction must follow project-issued construction drawings\./.test(out()), "label");
 var hrefs = Array.prototype.map.call(d.querySelectorAll("#out-nighthours a"), function (a) { return a.getAttribute("href"); });
-ok(hrefs.length > 0 && hrefs.every(function (u) { return /^https:\/\/(mall\.)?solartodo\.com\//.test(u); }), "solartodo links only");
+ok(hrefs.length > 0 && hrefs.every(function (u) { return /^https:\/\/solartodo\.com\//.test(u); }), "solartodo links only");
 ok(!/price|\$|€|USD/i.test(out().replace(/no prices/gi, "")), "no prices");
 d.getElementById("nh-month").value = "12";
 d.getElementById("btn-nh-to-dimming").click();

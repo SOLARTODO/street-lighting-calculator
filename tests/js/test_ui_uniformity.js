@@ -24,7 +24,7 @@ ok(/Check E_avg >= 5\.0 lxPASS/.test(out()), "P4 E_avg check");
 ok(/All checks pass/.test(out()), "overall pass");
 ok(/Preliminary selection reference only; construction must follow project-issued construction drawings\./.test(out()), "label");
 var hrefs = Array.prototype.map.call(d.querySelectorAll("#out-uniformity a"), function (a) { return a.getAttribute("href"); });
-ok(hrefs.length > 0 && hrefs.every(function (u) { return /^https:\/\/(mall\.)?solartodo\.com\//.test(u); }), "solartodo links only");
+ok(hrefs.length > 0 && hrefs.every(function (u) { return /^https:\/\/solartodo\.com\//.test(u); }), "solartodo links only");
 ok(!/price|\$|€|USD/i.test(out().replace(/no prices/gi, "")), "no prices");
 d.getElementById("un-uo").value = "0.95";
 d.getElementById("btn-uniformity").click();

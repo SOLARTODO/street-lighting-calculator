@@ -22,7 +22,7 @@ Outputs
 * S/H at the recommended spacing and the achieved average illuminance there.
 * Number of poles for path length L at the recommended spacing for the chosen layout.
 * Matching SOLARTODO courtyard / garden category pages, pedestrian engineering guides
-  and example product pages (solartodo.com and mall.solartodo.com only).
+  and example product pages (solartodo.com only).
 
 Pole count (poles from x = 0 to x = L along the path, both ends included when they
 fall on a station)

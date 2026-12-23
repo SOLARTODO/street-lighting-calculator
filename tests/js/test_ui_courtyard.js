@@ -32,10 +32,10 @@ ok(/13\s+\(7 side A \+ 6 side B\)/.test(out()), "staggered pole count 13");
 ok(/planning practice, user-editable/.test(out()), "S/H label");
 ok(/P4 maintained average illuminance/.test(out()), "target source");
 var hrefs = Array.prototype.map.call(d.querySelectorAll("#out-courtyard a"), function (a) { return a.getAttribute("href"); });
-ok(hrefs.indexOf("https://mall.solartodo.com/c/solar-courtyard-light") >= 0, "courtyard category link");
+ok(hrefs.indexOf("https://solartodo.com/catalog/solar-streetlight") >= 0, "courtyard category link");
 ok(hrefs.indexOf("https://solartodo.com/guides/smart-streetlight-engineering-guide") >= 0, "engineering guide link");
 ok(hrefs.some(function (u) { return u.indexOf("smart-streetlight-8m-campus-park") >= 0; }), "example product link");
-ok(hrefs.every(function (u) { return /^https:\/\/(mall\.)?solartodo\.com\//.test(u); }), "solartodo links only");
+ok(hrefs.every(function (u) { return /^https:\/\/solartodo\.com\//.test(u); }), "solartodo links only");
 ok(!d.getElementById("btn-export-csv").disabled, "export enabled");
 // user target overrides class
 set("cy-e", "10"); set("cy-layout", "single_sided");

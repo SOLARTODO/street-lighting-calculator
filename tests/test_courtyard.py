@@ -100,11 +100,11 @@ def test_poles_in_result_use_recommended_spacing():
 def test_matching_links_guides_and_examples():
     r = courtyard_pathway_spacing(4500, 0.4, 0.8, 3, 6, p_class="P4")
     urls = [m["url"] for m in r["matching_product_categories"]]
-    assert "https://mall.solartodo.com/c/solar-courtyard-light" in urls
+    assert "https://solartodo.com/catalog/solar-streetlight" in urls
     guides = [g["url"] for g in r["engineering_guides"]]
     assert "https://solartodo.com/guides/smart-streetlight-engineering-guide" in guides
     for u in guides + [p["url"] for p in r["example_products"]] + urls:
-        assert u.startswith(("https://solartodo.com/", "https://mall.solartodo.com/")), u
+        assert u.startswith(("https://solartodo.com/")), u
     assert [p["product_id"] for p in r["example_products"]] == ["smart-streetlight-8m-campus-park", "solar-streetlight-6m-village-road"]
     assert r["preliminary_note"] == PRELIMINARY_LABEL
 

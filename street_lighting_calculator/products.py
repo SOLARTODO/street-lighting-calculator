@@ -25,23 +25,23 @@ PRODUCT_CATEGORIES: dict[str, dict[str, str]] = {
     },
     "led-street-light-head": {
         "label": "LED street light heads (engineering line)",
-        "url": "https://mall.solartodo.com/c/led-street-light-head",
+        "url": "https://solartodo.com/catalog/smart-streetlight",
     },
     "sectional-tapered-pole": {
         "label": "Sectional tapered and straight lighting poles",
-        "url": "https://mall.solartodo.com/c/sectional-tapered-pole",
+        "url": "https://solartodo.com/catalog",
     },
     "smart-pole-configurator": {
         "label": "Configurable smart street light poles (camera, Wi-Fi, display, sensors)",
-        "url": "https://mall.solartodo.com/c/smart-street-light",
+        "url": "https://solartodo.com/products/smart-streetlight",
     },
     "high-mast-pole": {
         "label": "Auto-raising high-mast pole, 15-30 m (POLE-R51)",
-        "url": "https://mall.solartodo.com/p/pole-high-mast",
+        "url": "https://solartodo.com/products/high-mast-lights",
     },
     "courtyard-light": {
         "label": "Courtyard and garden lights (engineering line)",
-        "url": "https://mall.solartodo.com/c/solar-courtyard-light",
+        "url": "https://solartodo.com/catalog/solar-streetlight",
     },
 }
 

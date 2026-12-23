@@ -61,7 +61,7 @@ def test_links_label_and_no_prices():
     r = night_hours(25)
     assert r["preliminary_note"] == PRELIMINARY_LABEL
     urls = [m["url"] for m in r["matching_product_categories"]] + [g["url"] for g in r["engineering_guides"]]
-    assert urls and all(u.startswith(("https://solartodo.com/", "https://mall.solartodo.com/")) for u in urls)
+    assert urls and all(u.startswith(("https://solartodo.com/")) for u in urls)
     assert "price" not in str(r).lower().replace("no prices", "")
 
 

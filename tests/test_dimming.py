@@ -164,7 +164,7 @@ def test_output_conforms_to_schema_and_links():
         _validate(json.loads(json.dumps(r)), SCHEMA)
         urls = [m["url"] for m in r["matching_product_categories"]]
         assert "https://solartodo.com/products/smart-streetlight" in urls
-        assert "https://mall.solartodo.com/c/led-street-light-head" in urls
+        assert "https://solartodo.com/catalog/smart-streetlight" in urls
         assert r["preliminary_note"] == PRELIMINARY_LABEL
 
 

@@ -898,11 +898,11 @@
   var PRODUCT_CATEGORIES = {
     "smart-streetlight": { label: "Smart street lights and smart poles", url: "https://solartodo.com/products/smart-streetlight" },
     "solar-streetlight": { label: "Solar street lights (luminaire and pole)", url: "https://solartodo.com/products/solar-streetlight" },
-    "led-street-light-head": { label: "LED street light heads (engineering line)", url: "https://mall.solartodo.com/c/led-street-light-head" },
-    "sectional-tapered-pole": { label: "Sectional tapered and straight lighting poles", url: "https://mall.solartodo.com/c/sectional-tapered-pole" },
-    "smart-pole-configurator": { label: "Configurable smart street light poles (camera, Wi-Fi, display, sensors)", url: "https://mall.solartodo.com/c/smart-street-light" },
-    "high-mast-pole": { label: "Auto-raising high-mast pole, 15-30 m (POLE-R51)", url: "https://mall.solartodo.com/p/pole-high-mast" },
-    "courtyard-light": { label: "Courtyard and garden lights (engineering line)", url: "https://mall.solartodo.com/c/solar-courtyard-light" }
+    "led-street-light-head": { label: "LED street light heads (engineering line)", url: "https://solartodo.com/catalog/smart-streetlight" },
+    "sectional-tapered-pole": { label: "Sectional tapered and straight lighting poles", url: "https://solartodo.com/catalog" },
+    "smart-pole-configurator": { label: "Configurable smart street light poles (camera, Wi-Fi, display, sensors)", url: "https://solartodo.com/products/smart-streetlight" },
+    "high-mast-pole": { label: "Auto-raising high-mast pole, 15-30 m (POLE-R51)", url: "https://solartodo.com/products/high-mast-lights" },
+    "courtyard-light": { label: "Courtyard and garden lights (engineering line)", url: "https://solartodo.com/catalog/solar-streetlight" }
   };
   var APPLICATIONS = ["road", "conflict_area", "pedestrian", "area"];
   var FAMILY_TO_APPLICATION = { M: "road", C: "conflict_area", P: "pedestrian" };
